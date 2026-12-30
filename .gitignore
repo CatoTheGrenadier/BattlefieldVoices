@@ -1,0 +1,11 @@
+# Build artifacts & local staging
+Source/obj/
+Source/out/
+*.pdb
+
+# Backups & temp files
+*.bak
+*.bak-*
+*.tmp
+*.tmp.ogg
+*.log
