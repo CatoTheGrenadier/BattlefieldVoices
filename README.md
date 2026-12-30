@@ -22,8 +22,8 @@ A context-aware battlefield voice mod for *Mount & Blade II: Bannerlord* (built 
   Cross-battle LRU + Shuffle-Bag picker minimizes repeats, and shout cadence automatically increases during heavy melee casualties.
 - **Player Manual Shout (`V` Key)**
   Press **`V`** during singleplayer combat to shout a context-fitting line matching your faction, clan, enemy, siege role, mount, or weather.
-- **Floating Distance-Scaled Subtitles & Voiced Companions**
-  Team-colored overhead subtitles scale smoothly with camera distance, paired with optional real-text `[Voice]` console logs. **Ellie Williams** and **Elizabeth of York** run on their own independent probability-based chatter system in battle, peaceful scenes, and Party-screen conversations.
+- **Floating Distance-Scaled Subtitles & Console Logs**
+  Team-colored overhead subtitles scale smoothly with camera distance, paired with optional real-text `[Voice]` logs in the bottom-left feed.
 - **MCMv5 Settings**
   - Toggle console logs, soldier subtitles, Ellie subtitles, and Beth subtitles independently.
   - Adjust floating text font size (`14–42`).
@@ -32,15 +32,23 @@ A context-aware battlefield voice mod for *Mount & Blade II: Bannerlord* (built 
 
 ## Requirements & Compatibility
 
-- *Mount & Blade II: Bannerlord* **v1.5.7**
-- Optional: **Bannerlord.MBOptionScreen (MCMv5)** for the in-game settings menu
-- Optional: **Bannerlord.Harmony** for vanilla scream/shout frequency throttling
-- Compatible with *Realistic Combat Sounds* (weapon/armor audio is untouched) and *Dell'arte della Guerra*
+### Required
+- *Mount & Blade II: Bannerlord* **v1.5.7** (`Native`, `SandBoxCore`, `Sandbox`)
+- **Dell'arte della Guerra** (*War of the Roses* mod) — required because faction mappings (`vlandia` = York, `sturgia` = Lancaster, `khuzait` = Scotland, `battania` = Isles), Great House IDs (`dadg_clans.xml`), and crown triggers (`Edward IV` / `Henry VI` / `Elizabeth of York`) are built specifically for it.
+
+### Optional
+- **[Elizabeth of York (White Princess)](https://github.com/CatoTheGrenadier/ElizabethOfYork)** — companion/character enhancement mod for `dadg_lord_1_5`.
+- **Ellie Williams** companion mod *(local/optional — not hosted publicly)*: voice lines for Ellie activate automatically if installed, and are safely skipped otherwise.
+- **Bannerlord.MBOptionScreen (MCMv5)** — enables the in-game settings menu.
+- **Bannerlord.Harmony** — enables vanilla scream/shout frequency throttling (`0%–100%`).
+
+### Compatibility
+- Compatible with *Realistic Combat Sounds* (weapon/armor/impact audio is untouched).
 
 ## Installation
 
 1. Copy the `BattlefieldVoices` folder into `Mount & Blade II Bannerlord\Modules\`.
-2. Enable `BattlefieldVoices` in the launcher (load after `Native`, `SandBoxCore`, `Sandbox`, and optionally after `Harmony` / `MCMv5`).
+2. Enable `BattlefieldVoices` in the launcher (load after `Native`, `SandBoxCore`, `Sandbox`, `DellarteDellaGuerra`, and optionally after `Harmony` / `MCMv5`).
 3. Configure preferences under **Mod Options → Battlefield Voices**.
 
 ## Building from Source
@@ -49,7 +57,10 @@ A context-aware battlefield voice mod for *Mount & Blade II: Bannerlord* (built 
 dotnet build Source\BattlefieldVoices.csproj -c Release -o bin\Win64_Shipping_Client
 ```
 
-*(Note: Update reference paths in `Source\BattlefieldVoices.csproj` if your Steam library is located elsewhere.)*
+## License & Credits
+
+- Released under the [MIT License](LICENSE).
+- Thanks to the **Dell'arte della Guerra** team for the *War of the Roses* mod that makes this possible.
 
 ---
 
@@ -79,8 +90,28 @@ dotnet build Source\BattlefieldVoices.csproj -c Release -o bin\Win64_Shipping_Cl
   - 独立开关：控制台日志、士兵字幕、Ellie 字幕、Beth 字幕、激战动态增频、战后大地图同伴语音。
   - 滑块调节：悬浮字号（`14–42`）、**声音播放半径（`0–500m`）**、**字幕显示半径（`0–500m`，与声音互不影响）**、**Mod 整体喊话频率（`10%–1000%`）**、**原版惨叫/战吼频率（`0%–100%`，不影响 *Realistic Combat Sounds* 武器/盔甲音效）**。
 
-### 依赖与安装
+### 依赖与兼容性
 
-- 游戏版本：*Mount & Blade II: Bannerlord* **v1.5.7**
-- 可选依赖：**MCMv5**（设置菜单）、**Harmony**（原版喊叫频率控制）
-- 将 `BattlefieldVoices` 文件夹放入 `Modules\` 目录并在启动器启用即可，游戏内通过 **Mod Options → Battlefield Voices** 调整设置。
+#### 必需
+- *Mount & Blade II: Bannerlord* **v1.5.7**（`Native`、`SandBoxCore`、`Sandbox`）
+- **Dell'arte della Guerra**（玫瑰战争原 Mod）：派系归属、大家族 ID 与国王亲征均基于该 Mod 构建。
+
+#### 可选
+- **[Elizabeth of York (White Princess)](https://github.com/CatoTheGrenadier/ElizabethOfYork)**（`dadg_lord_1_5` 角色增强 Mod）
+- **Ellie Williams** 同伴 Mod（本地可选，未公开托管；不装不影响其他任何功能）
+- **Bannerlord.MBOptionScreen (MCMv5)**（游戏内设置菜单）
+- **Bannerlord.Harmony**（原版喊叫/惨叫频率控制）
+
+#### 兼容性
+- 兼容 *Realistic Combat Sounds*（不修改武器/盔甲/打击声）。
+
+### 安装
+
+1. 将 `BattlefieldVoices` 文件夹放入 `Mount & Blade II Bannerlord\Modules\`。
+2. 在启动器中启用（加载顺序放在 `Native`、`SandBoxCore`、`Sandbox`、`DellarteDellaGuerra` 之后，可选放在 `Harmony` / `MCMv5` 之后）。
+3. 进入游戏后在 **Mod Options → Battlefield Voices** 中按需调整设置。
+
+### 协议与致谢
+
+- 使用 [MIT License](LICENSE) 开源。
+- 感谢 **Dell'arte della Guerra** 团队带来的玫瑰战争 Mod。
