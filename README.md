@@ -34,54 +34,88 @@ A context-aware battlefield voice mod for *Mount & Blade II: Bannerlord* (built 
 
 All subtitle lines are included in this repository at [`Source/VoiceSubtitles.cs`](Source/VoiceSubtitles.cs) (`3,241` unique keys; the remaining `52` entries are `_helm` helmet-muffled variants that share their base clip's subtitle automatically).
 
+### Kingdoms, Factions & Anti-Faction Taunts
 | Category | Lines | When It Plays |
 |---|---:|---|
-| **Anti-Faction Taunts** | `480` | When fighting an opposing kingdom or faction (speaker-agnostic taunts for the newer packs) |
-| **Great Houses Positive** (13 Houses) | `245` | When a soldier fights under a major noble house banner (Neville/Warwick, Percy, Stanley, Clifford, Beaufort, Tudor, Howard, Woodville, de Vere, Stewart, Douglas, Campbell, MacDonald/Isles) |
-| **Anti-Great Houses Taunts** | `175` | When fighting against a specific rival noble house (e.g. *"Which king today, Stanley?"*) |
 | **House of York (Pos)** | `150` | When the speaker belongs to House of York |
 | **House of Lancaster (Pos)** | `150` | When the speaker belongs to House of Lancaster |
-| **Cavalry** | `141` | When a mounted soldier shouts during battle waves, random chatter, or pressing `V` |
-| **Archers / Volley** | `120` | During volley orders, ranged combat, reloading, and setting stakes |
-| **General Battle Cries** | `118` | General combat shouts, ambient chatter, and pressing `V` |
-| **Formations / Hold** | `116` | During hold, shield wall, square, and wedge orders |
-| **Ellie Williams** | `111` | Independent hero chatter in battle, orders, kills, peaceful scenes, and Party-screen talks |
-| **Elizabeth of York** | `102` | Independent hero chatter in battle, orders, warnings, keeps, and Party-screen talks |
-| **Siege Attackers** | `102` | During sieges, for soldiers on the attacking side |
-| **Siege Defenders** | `70` | During sieges, for soldiers on the defending side |
-| **Low-Tier Levies (Tier 1–2)** | `100` | Low-tier recruits and levies (more common before heavy melee begins) |
-| **Elite Knights / Veterans (Tier 5–6)** | `100` | High-tier knights and veterans (more common before heavy melee begins) |
 | **Crown of Scotland (Pos)** | `85` | When the speaker belongs to the Crown of Scotland |
 | **Lordship of the Isles (Pos)** | `82` | When the speaker belongs to the Lordship of the Isles |
-| **Cross-Unit Tactical Calls** | `80` | Infantry calling archers, archers warning infantry, and cavalry calling infantry |
 | **Welsh Longbowmen** | `68` | Welsh archers and troops |
 | **Mercenaries / Routiers** | `68` | Hired mercenaries, routiers, French, and Burgundian troops |
 | **Outlaws / Bandits** | `50` | Bandits, looters, raiders, and outlaws |
-| **Wounded** | `50` | When a soldier drops to low health (35% or below) |
-| **Last Stand / Outnumbered** | `50` | When a side is heavily outnumbered (less than 60% of enemy strength) |
-| **Weather: Rain / Mud** | `40` | Rainy battles or autumn — only while marching / before heavy melee |
-| **Weather: Cold / Winter / Snow** | `30` | Winter or snowy battles — only while marching / before heavy melee |
-| **Weather: Night Battle** | `30` | Nighttime battles — only while marching / before heavy melee |
-| **Post-Battle Aftermath** | `40` | After winning a battle, mixed with victory cries |
-| **Order Acknowledgements** | `32` | When the player issues formation orders |
-| **Standard / Banner Rally** | `30` | Pre-battle, formation rallies, and pressing `V` |
-| **Advance** | `25` | When advancing on the enemy |
-| **Victory** | `23` | After winning the battle (replaces charge and warning shouts) |
-| **Rout / Panic** | `20` | When enemy soldiers panic and break |
+| **Anti-Faction Taunts** | `480` | When fighting an opposing kingdom or faction |
+
+### Great Houses & Noble Clans
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **Great Houses Positive** (13 Houses) | `245` | When a soldier fights under a major noble house banner (Neville/Warwick, Percy, Stanley, Clifford, Beaufort, Tudor, Howard, Woodville, de Vere, Stewart, Douglas, Campbell, MacDonald/Isles) |
+| **Anti-Great Houses Taunts** | `175` | When fighting against a specific rival noble house (e.g. *"Which king today, Stanley?"*) |
+
+### Crown & Great Noble Presence (`15m` Proximity)
+| Category | Lines | When It Plays |
+|---|---:|---|
 | **Crown: Edward IV Friendly** | `20` | Allied soldiers within 15m of King Edward IV |
 | **Crown: Anti-Edward IV** | `15` | Enemy soldiers within 15m of Edward IV (never call him King) |
 | **Crown: Henry VI Friendly** | `20` | Allied soldiers within 15m of King Henry VI |
 | **Crown: Anti-Henry VI** | `15` | Enemy soldiers within 15m of Henry VI (never call him King) |
 | **Great Nobles Friendly** | `15` | Allied soldiers within 15m of a major noble lord |
 | **Anti-Great Nobles** | `15` | Enemy soldiers within 15m of a major noble lord |
-| **Warnings (Flank/Arrow/Horse)** | `19` | During combat waves and enemy threats |
+
+### Troop Types & Roles
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **Cavalry** | `141` | Mounted soldiers during battle waves, ambient chatter, or pressing `V` |
+| **Archers / Volley** | `120` | During volley orders, ranged combat, reloading, and setting stakes |
+| **Cross-Unit Tactical Calls** | `80` | Infantry calling archers, archers warning infantry, and cavalry calling infantry |
+
+### Troop Tiers & Battlefield Condition
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **Low-Tier Levies (Tier 1–2)** | `100` | Low-tier recruits and levies (more common before heavy melee begins) |
+| **Elite Knights / Veterans (Tier 5–6)** | `100` | High-tier knights and veterans (more common before heavy melee begins) |
+| **Wounded** | `50` | When a soldier drops to low health (35% or below) |
+| **Last Stand / Outnumbered** | `50` | When a side is heavily outnumbered (less than 60% of enemy strength) |
+
+### Formations, Orders & Siege
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **Formations / Hold** | `116` | During hold, shield wall, square, and wedge orders |
 | **Infantry Charge / Chorus** | `18` | Charge orders and close-quarters pushes |
-| **Pre-Battle** | `13` | Right after deployment finishes |
+| **Advance** | `25` | When advancing on the enemy |
 | **Fall Back / Retreat** | `12` | During retreat or fall-back orders |
-| **Kill Quips** | `12` | After a soldier scores a kill |
 | **Follow Me** | `10` | During follow orders |
+| **Order Acknowledgements** | `32` | When the player issues formation orders |
+| **Standard / Banner Rally** | `30` | Pre-battle, formation rallies, and pressing `V` |
+| **Siege Attackers** | `102` | During sieges, for soldiers on the attacking side |
+| **Siege Defenders** | `70` | During sieges, for soldiers on the defending side |
+
+### Weather & Time of Day
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **Weather: Rain / Mud** | `40` | Rainy battles or autumn — only while marching / before heavy melee |
+| **Weather: Cold / Winter / Snow** | `30` | Winter or snowy battles — only while marching / before heavy melee |
+| **Weather: Night Battle** | `30` | Nighttime battles — only while marching / before heavy melee |
+
+### General Battle Remarks & Aftermath
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **General Battle Cries** | `118` | General combat shouts, ambient chatter, and pressing `V` |
+| **Pre-Battle** | `13` | Right after deployment finishes |
+| **Warnings (Flank/Arrow/Horse)** | `19` | During combat waves and enemy threats |
+| **Kill Quips** | `12` | After a soldier scores a kill |
+| **Rout / Panic** | `20` | When enemy soldiers panic and break |
+| **Victory** | `23` | After winning the battle (replaces charge and warning shouts) |
+| **Post-Battle Aftermath** | `40` | After winning a battle, mixed with victory cries |
 | **Other (Original Base / Helm)** | `26` | Legacy base clips and helmet-muffled variants |
-| **Total** | **`3,293`** | **All 3D entries verified (`0` missing / `0` empty)** |
+
+### Named Companions
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **Ellie Williams** | `111` | Independent hero chatter in battle, orders, kills, peaceful scenes, and Party-screen talks |
+| **Elizabeth of York** | `102` | Independent hero chatter in battle, orders, warnings, keeps, and Party-screen talks |
+
+**Total: `3,293` 3D voice entries** (plus `229` 2D companion dialogue clips) — all verified (`0` missing / `0` empty).
 
 ## Requirements & Compatibility
 
@@ -147,54 +181,88 @@ dotnet build Source\BattlefieldVoices.csproj -c Release -o bin\Win64_Shipping_Cl
 
 全部字幕均已包含在仓库 [`Source/VoiceSubtitles.cs`](Source/VoiceSubtitles.cs) 中（共 **`3,241`** 个独立字幕键；其余 `52` 条为 `_helm` 头盔闷响变体，自动复用基础台词字幕）。
 
+#### 王国、派系与敌对嘲讽
 | 分类 | 条数 | 触发时机 |
 |---|---:|---|
-| **Anti-Faction 通用嘲讽** | `480` | 对阵敌方王国或派系时随机喊出（新版通用嘲讽池不提自身派系） |
-| **大贵族家族正面战吼**（13 个核心家族） | `245` | 说话者隶属于主要贵族家族时喊出（Neville/Warwick、Percy、Stanley、Clifford、Beaufort、Tudor、Howard、Woodville、de Vere、Stewart、Douglas、Campbell、MacDonald/Isles） |
-| **Anti-Great Houses 家族嘲讽** | `175` | 对阵特定敌方贵族家族时喊出（例如 *"Which king today, Stanley?"*） |
 | **约克家族（House of York）正面池** | `150` | 说话者属于约克家族 |
 | **兰开斯特家族（House of Lancaster）正面池** | `150` | 说话者属于兰开斯特家族 |
-| **骑兵** | `141` | 骑乘单位在战斗波次、散兵发言或按 `V` 键时喊出 |
-| **长弓 / 射手 / 齐射** | `120` | 齐射指令、远程交战、装填与架设木桩时 |
-| **通用战吼** | `118` | 通用战斗波次、环境散兵发言与按 `V` 键呐喊 |
-| **阵型 / 坚守** | `116` | 坚守、盾墙、方阵、楔形指令及防御阶段 |
-| **Ellie Williams** | `111` | 独立的战斗发言、命令响应、击杀、和平闲聊与部队界面对话 |
-| **Elizabeth of York** | `102` | 独立的战斗发言、命令响应、预警、城堡闲聊与部队界面对话 |
-| **攻城攻方** | `102` | 攻城战中，进攻方士兵 |
-| **攻城守方** | `70` | 攻城战中，防守方士兵 |
-| **低阶征召兵（Tier 1–2）** | `100` | 新兵与征召兵（接战前权重更高） |
-| **精锐骑士 / 老兵（Tier 5–6）** | `100` | 高阶骑士与老兵（接战前权重更高） |
 | **苏格兰（Crown of Scotland）正面池** | `85` | 说话者属于苏格兰王国 |
 | **群岛领主（Lordship of the Isles）正面池** | `82` | 说话者属于群岛领主 |
-| **兵种战术互呼** | `80` | 步兵呼喊弓手、弓手提醒步兵、骑兵呼喊步兵 |
 | **威尔士长弓手** | `68` | 威尔士射手与士兵 |
 | **雇佣兵 / Routiers** | `68` | 雇佣兵、Routiers、法国及勃艮第雇佣军 |
 | **流寇 / 山贼** | `50` | 盗贼、劫匪、流寇 |
-| **残血** | `50` | 士兵生命值降至 35% 及以下时 |
-| **逆风 / 死战** | `50` | 己方存活人数低于敌方 60% 时 |
-| **天气：雨天 / 泥泞** | `40` | 雨天或秋季战斗（仅行军 / 接战前触发） |
-| **天气：严寒 / 冬季 / 雪地** | `30` | 冬季或雪地战斗（仅行军 / 接战前触发） |
-| **天气：夜战** | `30` | 夜间战斗（仅行军 / 接战前触发） |
-| **战后打扫战场** | `40` | 战斗胜利后与胜利呼喊混播 |
-| **命令应答** | `32` | 玩家下达阵型指令时 |
-| **军旗集结** | `30` | 战前、阵型重整与按 `V` 键呐喊 |
-| **推进** | `25` | 推进指令与行军波次 |
-| **胜利** | `23` | 战斗胜利后播放（替代冲锋与预警喊话） |
-| **溃逃 / 惊恐** | `20` | 敌军大量溃逃时 |
+| **Anti-Faction 通用嘲讽** | `480` | 对阵敌方王国或派系时随机喊出 |
+
+#### 大贵族家族
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **大贵族家族正面战吼**（13 个核心家族） | `245` | 说话者隶属于主要贵族家族时喊出（Neville/Warwick、Percy、Stanley、Clifford、Beaufort、Tudor、Howard、Woodville、de Vere、Stewart、Douglas、Campbell、MacDonald/Isles） |
+| **Anti-Great Houses 家族嘲讽** | `175` | 对阵特定敌方贵族家族时喊出（例如 *"Which king today, Stanley?"*） |
+
+#### 国王与大贵族亲征（`15m` 近距）
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
 | **国王亲征：Edward IV 己方** | `20` | 距离爱德华四世 15 米内的己方士兵 |
 | **国王亲征：Anti-Edward IV** | `15` | 距离爱德华四世 15 米内的敌方士兵（不称其为 King） |
 | **国王亲征：Henry VI 己方** | `20` | 距离亨利六世 15 米内的己方士兵 |
 | **国王亲征：Anti-Henry VI** | `15` | 距离亨利六世 15 米内的敌方士兵（不称其为 King） |
 | **大贵族亲征：己方** | `15` | 距离高阶大贵族 15 米内的己方士兵 |
 | **大贵族亲征：敌方** | `15` | 距离高阶大贵族 15 米内的敌方士兵 |
-| **警告（侧翼/箭雨/骑兵）** | `19` | 战斗波次与敌方威胁预警 |
+
+#### 兵种与角色
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **骑兵** | `141` | 骑乘单位在战斗波次、散兵发言或按 `V` 键时喊出 |
+| **长弓 / 射手 / 齐射** | `120` | 齐射指令、远程交战、装填与架设木桩时 |
+| **兵种战术互呼** | `80` | 步兵呼喊弓手、弓手提醒步兵、骑兵呼喊步兵 |
+
+#### 兵阶与战场状态
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **低阶征召兵（Tier 1–2）** | `100` | 新兵与征召兵（接战前权重更高） |
+| **精锐骑士 / 老兵（Tier 5–6）** | `100` | 高阶骑士与老兵（接战前权重更高） |
+| **残血** | `50` | 士兵生命值降至 35% 及以下时 |
+| **逆风 / 死战** | `50` | 己方存活人数低于敌方 60% 时 |
+
+#### 阵型、指令与攻城
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **阵型 / 坚守** | `116` | 坚守、盾墙、方阵、楔形指令及防御阶段 |
 | **步兵冲锋 / 合唱** | `18` | 冲锋指令与近战推进 |
-| **战前** | `13` | 阵型部署完毕后 |
+| **推进** | `25` | 推进指令与行军波次 |
 | **撤退 / 后撤** | `12` | 后撤与撤退指令 |
-| **击杀短评** | `12` | 士兵击杀敌人后 |
 | **跟随** | `10` | 跟随指令 |
+| **命令应答** | `32` | 玩家下达阵型指令时 |
+| **军旗集结** | `30` | 战前、阵型重整与按 `V` 键呐喊 |
+| **攻城攻方** | `102` | 攻城战中，进攻方士兵 |
+| **攻城守方** | `70` | 攻城战中，防守方士兵 |
+
+#### 天气与昼夜
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **天气：雨天 / 泥泞** | `40` | 雨天或秋季战斗（仅行军 / 接战前触发） |
+| **天气：严寒 / 冬季 / 雪地** | `30` | 冬季或雪地战斗（仅行军 / 接战前触发） |
+| **天气：夜战** | `30` | 夜间战斗（仅行军 / 接战前触发） |
+
+#### 通用战斗语音与战后
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **通用战吼** | `118` | 通用战斗波次、环境散兵发言与按 `V` 键呐喊 |
+| **战前** | `13` | 阵型部署完毕后 |
+| **警告（侧翼/箭雨/骑兵）** | `19` | 战斗波次与敌方威胁预警 |
+| **击杀短评** | `12` | 士兵击杀敌人后 |
+| **溃逃 / 惊恐** | `20` | 敌军大量溃逃时 |
+| **胜利** | `23` | 战斗胜利后播放（替代冲锋与预警喊话） |
+| **战后打扫战场** | `40` | 战斗胜利后与胜利呼喊混播 |
 | **其他（原始基础 / 头盔变体）** | `26` | 早期基础语音与头盔闷响变体 |
-| **总计** | **`3,293`** | **全部校验通过（`0` 缺失 / `0` 空文件）** |
+
+#### 具名同伴
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **Ellie Williams** | `111` | 独立的战斗发言、命令响应、击杀、和平闲聊与部队界面对话 |
+| **Elizabeth of York** | `102` | 独立的战斗发言、命令响应、预警、城堡闲聊与部队界面对话 |
+
+**总计：`3,293` 条 3D 音效**（另含 `229` 个 2D 同伴对话音频）— 全部校验通过（`0` 缺失 / `0` 空文件）。
 
 ### 依赖与兼容性
 
