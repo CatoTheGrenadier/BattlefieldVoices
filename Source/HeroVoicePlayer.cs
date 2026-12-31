@@ -207,7 +207,7 @@ namespace BattlefieldVoices
                 if (soundId >= 0)
                 {
                     Vec3 pos = speaker.GetEyeGlobalPosition();
-                    mission.MakeSound(soundId, pos, false, true, speaker.Index, -1);
+                    MovingVoiceTracker.PlayAttached(mission, soundId, speaker);
                     SpeakerLabelTracker.Notify(speaker, pos, clipId, true);
                     if (BattlefieldVoicesSettings.ConsoleLogsEnabled)
                     {

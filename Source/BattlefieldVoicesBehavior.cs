@@ -908,6 +908,7 @@ namespace BattlefieldVoices
 
                 float now = Mission.CurrentTime;
                 EnsureOrderController();
+                MovingVoiceTracker.Tick(Mission);
                 ProcessPending(now);
 
                 if (now >= _nextWaveTime)
@@ -1473,7 +1474,7 @@ namespace BattlefieldVoices
                     bool isNear = speaker.IsMainAgent || (nearRad > 0f && (main == null || !main.IsActive() || pos.DistanceSquared(main.Position) <= nearRad * nearRad));
                     if (isNear)
                     {
-                        Mission.MakeSound(soundId, pos, false, true, speaker.Index, -1);
+                        MovingVoiceTracker.PlayAttached(Mission, soundId, speaker);
                     }
                     SpeakerLabelTracker.Notify(speaker, pos, stem, false);
 

@@ -138,6 +138,7 @@ namespace BattlefieldVoices
             try
             {
                 UnsubscribeOrderController();
+                MovingVoiceTracker.Clear();
                 _pending.Clear();
             }
             catch
@@ -182,6 +183,7 @@ namespace BattlefieldVoices
                     return;
 
                 float now = Mission.CurrentTime;
+                MovingVoiceTracker.Tick(Mission);
                 ProcessPending(now);
 
                 if (IsRealCombatBattle())

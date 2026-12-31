@@ -23,6 +23,7 @@
     <Compile Include="SpeakerLabelMissionView.cs" />
     <Compile Include="BattlefieldVoicesSettings.cs" />
     <Compile Include="VanillaVoicePatch.cs" />
+    <Compile Include="MovingVoiceTracker.cs" />
   </ItemGroup>
 
   <ItemGroup>
