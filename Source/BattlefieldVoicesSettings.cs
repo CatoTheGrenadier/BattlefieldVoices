@@ -114,6 +114,17 @@ namespace BattlefieldVoices
         [SettingPropertyGroup("Audio", GroupOrder = 1)]
         public int NearPlayerPriorityRadius { get; set; } = 60;
 
+        [SettingPropertyInteger(
+            "Max Simultaneous Trooper Voices",
+            1,
+            8,
+            "0",
+            Order = 5,
+            RequireRestart = false,
+            HintText = "Maximum number of regular soldier voices allowed to play at the same time (default 3). Closer speakers preempt farther ones; Ellie, Beth, and Player (V) always have priority.")]
+        [SettingPropertyGroup("Audio", GroupOrder = 1)]
+        public int MaxSimultaneousTrooperVoices { get; set; } = 3;
+
         internal static bool ConsoleLogsEnabled => SafeGet(() => Instance?.ShowConsoleLogs ?? true);
         internal static bool SoldierFloatingEnabled => SafeGet(() => Instance?.ShowSoldierFloatingText ?? true);
         internal static bool EllieFloatingEnabled => SafeGet(() => Instance?.ShowEllieFloatingText ?? true);
@@ -125,6 +136,7 @@ namespace BattlefieldVoices
         internal static bool PostBattleHeroMapLineEnabled => SafeGet(() => Instance?.PostBattleHeroMapLine ?? false);
         internal static float ModFrequencyScale => SafeGetInt(() => Instance?.ModVoiceFrequencyPercent ?? 100, 100, 10, 1000) / 100f;
         internal static float NearPriorityRadiusMeters => SafeGetInt(() => Instance?.NearPlayerPriorityRadius ?? 60, 60, 0, 500);
+        internal static int MaxSimultaneousVoices => SafeGetInt(() => Instance?.MaxSimultaneousTrooperVoices ?? 3, 3, 1, 8);
 
         private static bool SafeGet(System.Func<bool> getter)
         {

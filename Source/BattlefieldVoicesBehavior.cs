@@ -1474,7 +1474,7 @@ namespace BattlefieldVoices
                     bool isNear = speaker.IsMainAgent || (nearRad > 0f && (main == null || !main.IsActive() || pos.DistanceSquared(main.Position) <= nearRad * nearRad));
                     if (isNear)
                     {
-                        MovingVoiceTracker.PlayAttached(Mission, soundId, speaker);
+                        MovingVoiceTracker.PlayAttached(Mission, soundId, speaker, isPriority: speaker.IsMainAgent);
                     }
                     SpeakerLabelTracker.Notify(speaker, pos, stem, false);
 
