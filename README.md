@@ -14,7 +14,7 @@ A context-aware battlefield & ambient voice mod for *Mount & Blade II: Bannerlor
 
 ## Features
 
-- **3,293 3D Battlefield Voice Lines & 229 2D Companion Clips**
+- **6,500 Bundled 3D Voice Lines (+111 optional Ellie Williams lines in `EllieWilliams`) & 229 2D Companion Clips**
   Covers pre-battle tension, advancing, holding formations, shield walls, squares, wedges, retreats, standard rallies, cavalry charges, archer volleys, sieges (split by attacker vs. defender), flank warnings, kills, routs, victories, and post-battle aftermath.
 - **Faction & Anti-Faction System (`O(N)` Architecture)**
   Dedicated positive lines for **House of York**, **House of Lancaster**, **Crown of Scotland**, **Lordship of the Isles**, **Welsh**, **Mercenaries (Routiers)**, and **Outlaws**, plus speaker-agnostic `anti_<faction>` taunt pools usable by any opposing side.
@@ -36,7 +36,7 @@ A context-aware battlefield & ambient voice mod for *Mount & Blade II: Bannerlor
   - Independent `0–500m` sliders for **Near-Player Sound Radius** (audio only) and **Floating Text Visible Radius** (labels only).
   - Overall **Battlefield Voices Frequency (`10%–1000%`)**, **Vanilla Screams / Shouts (`0%–100%`, optional Harmony patch)**, **Dynamic Heavy-Combat Boost**, and **Post-Battle Map Line**.
 
-## Audio Breakdown & Triggering Mechanisms (`3,293` 3D Entries)
+## Audio Breakdown & Triggering Mechanisms (Legacy Base `3,293` Table + Wave D/P/T Update Above)
 
 All subtitle lines are included in this repository at [`Source/VoiceSubtitles.cs`](Source/VoiceSubtitles.cs) (`3,241` unique keys; the remaining `52` entries are `_helm` helmet-muffled variants that share their base clip's subtitle automatically).
 
@@ -159,11 +159,17 @@ dotnet build Source\BattlefieldVoices.csproj -c Release -o bin\Win64_Shipping_Cl
 
 ## 中文说明
 
-**BattlefieldVoices** 是为《骑马与砍杀2：霸主》（适配 *War of the Roses* / *Dell'arte della Guerra* 玫瑰战争时代）制作的战场语音 Mod，共包含 **3,293 条定制 3D 战场语音** 与 **229 个 2D 同伴对话音频**，并配有随距离缩放的头顶悬浮字幕与完整的 MCMv5 自定义菜单。
+**BattlefieldVoices** 是为《骑马与砍杀2：霸主》（适配 *War of the Roses* / *Dell'arte della Guerra* 玫瑰战争时代）制作的战场与市井语音 Mod，本仓库内置 **6,500 条定制 3D 语音**（另含已迁入 `EllieWilliams` 的 **111 条可选 Ellie 3D 语音** 与 **229 个 2D 同伴对话音频**），并配有随距离缩放的头顶悬浮字幕、2–4 人群像对话与完整的 MCMv5 自定义菜单。
+
+> **最新更新（Wave D + Wave P + Wave T — 本仓库内置 6,500 条 3D 语音）**：
+> - **Wave D（`+1,310` 条战场与战术语音）**：反骑兵长枪拒马、攻城破门/缺口/炮击/云梯/主堡死战/出城反击、侧翼受袭与包抄、箭雨压制、主将倒地反应、下马/上马、交锋间歇重整、高坡/涉水、重度肉搏惨烈嘶吼、临终遗言、目睹战友倒下，以及显赫家族薄弱池补强（`de Vere`、`Campbell`、`Howard`、`MacDonald`、`Douglas`、`Clifford`、`Beaufort`、`Tudor`、`Woodville`、`Stewart`）。
+> - **Wave P（`+1,215` 条和平/潜行/劫狱/市井语音）**：城镇与村庄平民（严格区分性别与年龄）、守卫、酒馆男客与酒馆女侍（含调情）、领主大厅贵族、劫狱救领主、地牢囚犯、潜入敌城、强盗营地夜袭、竞技场锦标赛、小巷帮派、围城平民、夜巡宵禁、国王/大贵族驾临、市集叫卖、城门守卫、码头水手、身份要人（商人店主/村长乡绅/教士），以及严格按聚落归属锁定的派系闲聊。
+> - **Wave T（`+793` 条 / `300` 组 2–4 人群像对话）**：严格匹配性别、职业、年龄与派系，按每条音频实际时长精确接话，仅对静止 NPC 启用对视并在结束/走动时自动释放视线。
+> - **体验优化**：收紧攻城触发防野战串台；并发预算改为仅拦截新开麦（不再半途掐断正在播放的语音）；动态移动 3D 声源与超距实时卸载；MCMv5 新增 `Ambient Voices` 分组可按场景独立调节密度；兼容 `EllieWilliams` 完全独立运行。
 
 ### 主要功能
 
-- **3,293 条 3D 战场语音 + 229 个 2D 同伴语音**
+- **6,500 条内置 3D 语音（+ `EllieWilliams` 独立 111 条）+ 229 个 2D 同伴语音**
   覆盖战前、推进、阵型（盾墙/方阵/楔形/撤退）、军旗集结、骑兵冲锋、长弓齐射、攻城（已严格区分攻方与守方）、预警、击杀、溃逃、胜利与战后打扫战场。
 - **线性 `O(N)` 派系与 Anti-Faction 嘲讽体系**
   支持 **约克（York）**、**兰开斯特（Lancaster）**、**苏格兰（Scotland）**、**群岛领主（Isles）**、**威尔士（Welsh）**、**雇佣兵（Mercenaries）** 与 **流寇（Outlaws）**。敌对嘲讽池（`anti_<faction>`）不提及说话者自身派系，任何阵营对战该派系时都可直接复用。
@@ -183,7 +189,7 @@ dotnet build Source\BattlefieldVoices.csproj -c Release -o bin\Win64_Shipping_Cl
   - 独立开关：控制台日志、士兵字幕、Ellie 字幕、Beth 字幕、激战动态增频、战后大地图同伴语音。
   - 滑块调节：悬浮字号（`14–42`）、**声音播放半径（`0–500m`）**、**字幕显示半径（`0–500m`，与声音互不影响）**、**Mod 整体喊话频率（`10%–1000%`）**、**原版惨叫/战吼频率（`0%–100%`，不影响 *Realistic Combat Sounds* 武器/盔甲音效）**。
 
-### 语音分类、数量与触发机制（共 `3,293` 条 3D 音效）
+### 语音分类、数量与触发机制（基础表 `3,293` 条 + 上方 Wave D/P/T 新增 `3,318` 条）
 
 全部字幕均已包含在仓库 [`Source/VoiceSubtitles.cs`](Source/VoiceSubtitles.cs) 中（共 **`3,241`** 个独立字幕键；其余 `52` 条为 `_helm` 头盔闷响变体，自动复用基础台词字幕）。
 
