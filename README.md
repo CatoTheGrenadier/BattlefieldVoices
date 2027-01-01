@@ -112,10 +112,10 @@ All subtitle lines are included in this repository at [`Source/VoiceSubtitles.cs
 ### Named Companions
 | Category | Lines | When It Plays |
 |---|---:|---|
-| **Ellie Williams** | `111` | Independent hero chatter in battle, orders, kills, peaceful scenes, and Party-screen talks |
+| **Ellie Williams** *(bundled in `EllieWilliams`)* | `111` | Independent hero chatter when the optional `EllieWilliams` mod is installed |
 | **Elizabeth of York** | `102` | Independent hero chatter in battle, orders, warnings, keeps, and Party-screen talks |
 
-**Total: `3,293` 3D voice entries** (plus `229` 2D companion dialogue clips) — all verified (`0` missing / `0` empty).
+**Total: `3,182` 3D entries bundled in `BattlefieldVoices`** (+ `109` 2D Elizabeth clips) and **`111` optional Ellie 3D entries** (+ `120` 2D Ellie clips) housed in the `EllieWilliams` module — all verified (`0` missing / `0` empty).
 
 ## Requirements & Compatibility
 
@@ -259,10 +259,10 @@ dotnet build Source\BattlefieldVoices.csproj -c Release -o bin\Win64_Shipping_Cl
 #### 具名同伴
 | 分类 | 条数 | 触发时机 |
 |---|---:|---|
-| **Ellie Williams** | `111` | 独立的战斗发言、命令响应、击杀、和平闲聊与部队界面对话 |
+| **Ellie Williams** *(随 `EllieWilliams` 独立携带)* | `111` | 安装可选 `EllieWilliams` Mod 后自动启用的独立同伴语音 |
 | **Elizabeth of York** | `102` | 独立的战斗发言、命令响应、预警、城堡闲聊与部队界面对话 |
 
-**总计：`3,293` 条 3D 音效**（另含 `229` 个 2D 同伴对话音频）— 全部校验通过（`0` 缺失 / `0` 空文件）。
+**总计：`BattlefieldVoices` 内置 `3,182` 条 3D 音效**（另含 `109` 个 2D Elizabeth 音频），外加 **`EllieWilliams` 独立携带的 `111` 条 3D + `120` 个 2D Ellie 音频** — 全部校验通过（`0` 缺失 / `0` 空文件）。
 
 ### 依赖与兼容性
 

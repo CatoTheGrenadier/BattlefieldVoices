@@ -18,6 +18,7 @@ namespace BattlefieldVoices
         private static readonly HashSet<string> LoggedUnresolved3D = new HashSet<string>(StringComparer.Ordinal);
         private static int _heroPlayLogs;
         private static string _hero2DDir;
+        private static string _ellie2DDir;
         private static SoundEvent _active2DEvent;
 
         private static string Hero2DDir
@@ -32,14 +33,32 @@ namespace BattlefieldVoices
                         // bin\Win64_Shipping_Client -> Module root -> ModuleSounds\HeroVoices
                         string modRoot = System.IO.Path.GetFullPath(System.IO.Path.Combine(dllDir, "..", ".."));
                         _hero2DDir = System.IO.Path.Combine(modRoot, "ModuleSounds", "HeroVoices");
+                        // Companion-owned portable Ellie audio directory
+                        string modulesRoot = System.IO.Path.GetFullPath(System.IO.Path.Combine(modRoot, ".."));
+                        _ellie2DDir = System.IO.Path.Combine(modulesRoot, "EllieWilliams", "ModuleSounds", "HeroVoices");
                     }
                     catch
                     {
                         _hero2DDir = string.Empty;
+                        _ellie2DDir = string.Empty;
                     }
                 }
                 return _hero2DDir;
             }
+        }
+
+        private static string Resolve2DPath(string clipId)
+        {
+            string defaultDir = Hero2DDir;
+            if (!string.IsNullOrEmpty(_ellie2DDir))
+            {
+                string elliePath = System.IO.Path.Combine(_ellie2DDir, clipId + ".ogg");
+                if (File.Exists(elliePath))
+                    return elliePath;
+            }
+            if (!string.IsNullOrEmpty(defaultDir))
+                return System.IO.Path.Combine(defaultDir, clipId + ".ogg");
+            return string.Empty;
         }
 
         public static bool IsEllie(Hero hero)
@@ -124,12 +143,8 @@ namespace BattlefieldVoices
                 Stop2DInternal();
                 try
                 {
-                    string dir = Hero2DDir;
-                    if (string.IsNullOrEmpty(dir))
-                        return;
-
-                    string fullPath = System.IO.Path.Combine(dir, clipId + ".ogg");
-                    if (!File.Exists(fullPath))
+                    string fullPath = Resolve2DPath(clipId);
+                    if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath))
                     {
                         Log($"Play2D missing file: {fullPath}");
                         return;
