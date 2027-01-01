@@ -116,6 +116,61 @@ All subtitle lines are included in this repository at [`Source/VoiceSubtitles.cs
 | **Post-Battle Aftermath** | `40` | After winning a battle, mixed with victory cries |
 | **Other (Original Base / Helm)** | `26` | Legacy base clips and helmet-muffled variants |
 
+### Civilian, Peaceful, Stealth, Prison & Arena (`Wave P` — `1,215` Lines)
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **Town Civilians** (`P1`, gender & age) | `80` | Walking in town streets (young/old men & women; `< 16` muted) |
+| **Town & Peace Guards** (`P2`) | `60` | Peaceful town/village guards on duty |
+| **Village Civilians** (`P3`, gender & age) | `80` | Villages (extended `75m+` pickup radius across open fields) |
+| **Tavern Patrons & Maids** (`P4`, incl. flirting) | `130` | Taverns (patrons, tavern maids, and mutual flirting) |
+| **Lord's Hall Nobles** (`P5`, gender & age) | `70` | Inside lord's halls and keeps |
+| **Prison Break / Dungeon Alert** (`P6`) | `60` | Guard chatter, alerts, and imprisoned lords during prison breaks |
+| **Town Stealth / Disguise** (`P7`) | `60` | Suspicious and alerted guards when sneaking into enemy towns |
+| **Tournament / Arena** (`P8`) | `60` | Fighters and crowd chatter in tournaments and Arena Free Fight |
+| **Bandit Hideouts** (`P9`) | `50` | Idle bandit guards and ambush alerts during hideout raids |
+| **Alleys & Gangsters** (`P10`) | `40` | Town alley thugs and gangsters |
+| **Besieged / Wartime Civilians** (`P11`) | `40` | Worried civilians during wartime or siege tension |
+| **Night Patrol** (`P12`) | `40` | Nighttime town watch patrols |
+| **Royal / Great Noble Entourage** (`P13`) | `30` | Bystander awe when kings or great lords are nearby |
+| **Market Hawkers** (`P14`) | `40` | Merchants and street vendors in town markets |
+| **Faction-Locked Town Chatter** (`P15`) | `160` | York, Lancaster, Scotland, Isles, and Welsh towns (never mixed) |
+| **Gate Guards & Peaceful Prison Guards** (`P16`) | `60` | Town gate posts and calm dungeon guards |
+| **Docks & Waterfront** (`P17`) | `50` | Sailors and workers near docks and harbors |
+| **Prisoners (Commoners & Nobles)** (`P18`) | `45` | Imprisoned commoners and nobles inside dungeons |
+| **Notables** (`P19`: shopkeepers/headmen/preachers) | `60` | Town shopkeepers, village headmen, and preachers |
+
+### 2–4 Person Group Conversations (`Wave T + Wave T2` — `500` Groups / `1,353` Lines)
+Conversations automatically match nearby NPCs within `4.5m` by **gender, age, occupation, and faction**, playing turn-by-turn using each clip's measured duration (with stationary-only gaze tracking).
+
+| Batch / Scenario | Groups | Lines | When It Plays |
+|---|---:|---:|---|
+| **Town Civilians** (`T1`) | `60` | `160` | Town streets and squares |
+| **Village Small Talk** (`T2`) | `48` | `127` | Open villages |
+| **Guards on Patrol** (`T3`) | `48` | `139` | Town guards standing together |
+| **Tavern Banter** (`T4`) | `48` | `120` | Taverns (patrons & maids) |
+| **Lord's Hall Society** (`T5`) | `48` | `127` | Keeps and lord's halls |
+| **Faction-Locked Conversations** (`T6`) | `48` | `120` | York (`t6_yk`), Lancaster (`t6_ln`), and Scotland (`t6_sc`) towns |
+| **Tavern Maid Gossip** (`T7`) | `32` | `90` | Taverns (all-female tavern maid groups) |
+| **Gate Checks & Caravans** (`T8`) | `36` | `100` | Towns (guards questioning traders/civilians) |
+| **Market Haggling** (`T9`) | `36` | `100` | Towns (shopkeepers & customers bargaining) |
+| **Dungeon Prisoner Chatter** (`T10`) | `30` | `80` | Dungeons and prison scenes (prisoners & guards) |
+| **Hall Political Sparring** (`T11`) | `36` | `100` | Lord's halls (nobles debating York vs. Lancaster) |
+| **Dockhand Crew Chatter** (`T12`) | `30` | `90` | Waterfronts and town scenes |
+
+### Naval Battles, Foreign Mercenaries & Regional Flavor (`Wave N / M / C5–C6` — `550` Lines)
+| Category | Lines | When It Plays |
+|---|---:|---|
+| **Naval: Sailing, Oars & Wind** (`N1`) | `40` | *War Sails* / sea battle scenes |
+| **Naval: Boarding Attack & Defense** (`N2`) | `60` | Sea battles (boarding calls and repelling boarders) |
+| **Naval: Hull Damage, Ramming & Man Overboard** (`N3`) | `50` | Sea battles |
+| **Naval: Sea Volleys & Capture** (`N4`) | `40` | Sea battles |
+| **Mercs: French / Routiers** (`M1`) | `50` | Routier, French, and Burgundian mercenary troops |
+| **Mercs: Swiss** (`M2`) | `45` | `dadg_swiss_*` mercenary troops |
+| **Mercs: Hanseatic** (`M3`) | `25` | `hanse_*` mercenary troops |
+| **Mercs: Anglo-Irish** (`M3`) | `20` | `dadg_hiberno_*` / Irish mercenary troops |
+| **Wars of the Roses Rumors** (`C5`) | `120` | Mixed flavor calls referencing Edward, Henry, Warwick, Towton |
+| **Regional English Flavor** (`C6`) | `100` | Northern, Cornish, Kentish, and Welsh March accents |
+
 ### Named Companions
 | Category | Lines | When It Plays |
 |---|---:|---|
@@ -269,6 +324,61 @@ dotnet build Source\BattlefieldVoices.csproj -c Release -o bin\Win64_Shipping_Cl
 | **胜利** | `23` | 战斗胜利后播放（替代冲锋与预警喊话） |
 | **战后打扫战场** | `40` | 战斗胜利后与胜利呼喊混播 |
 | **其他（原始基础 / 头盔变体）** | `26` | 早期基础语音与头盔闷响变体 |
+
+#### 平民、和平场景、潜行、地牢与竞技场（`Wave P` — `1,215` 条）
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **城镇平民**（`P1`，性别 + 年龄） | `80` | 城镇街道（区分青年/中老年男女；`< 16` 岁静音） |
+| **城镇与和平守卫**（`P2`） | `60` | 和平城镇/村庄值勤守卫 |
+| **村庄平民**（`P3`，性别 + 年龄） | `80` | 村庄场景（自动放宽至 `75m+` 拾音半径） |
+| **酒馆男客与酒馆女侍**（`P4`，含互相调情） | `130` | 酒馆室内（酒客、女侍与调情互动） |
+| **领主大厅贵族**（`P5`，性别 + 年龄） | `70` | 领主大厅与主堡内部 |
+| **劫狱与地牢警报**（`P6`） | `60` | 劫狱任务中的狱卒、警报与被囚领主 |
+| **潜入敌城**（`P7`） | `60` | 潜入状态下的怀疑与警戒守卫 |
+| **竞技场与锦标赛**（`P8`） | `60` | 锦标赛及竞技场自由练习战（选手 + 观众席） |
+| **强盗营地夜袭**（`P9`） | `50` | 藏身处巡逻与埋伏警报 |
+| **小巷与帮派**（`P10`） | `40` | 城镇小巷帮派分子 |
+| **围城 / 战时平民**（`P11`） | `40` | 战时紧张氛围下的平民 |
+| **夜巡宵禁**（`P12`） | `40` | 夜间城镇巡逻守卫 |
+| **国王 / 大贵族驾临**（`P13`） | `30` | 君主或大贵族出现在附近时路人的敬畏低语 |
+| **市集叫卖**（`P14`） | `40` | 城镇市集摊贩与商贾 |
+| **派系锁定城镇闲聊**（`P15`） | `160` | 严格按约克/兰开斯特/苏格兰/群岛/威尔士锁定（绝不串台） |
+| **城门守卫与和平狱卒**（`P16`） | `60` | 城门哨位与和平状态下的地牢守卫 |
+| **码头与港口**（`P17`） | `50` | 码头附近的水手与搬运工 |
+| **囚犯（平民与贵族）**（`P18`） | `45` | 地牢内关押的平民与贵族囚犯 |
+| **身份要人**（`P19`：店主/村长/教士） | `60` | 城镇店主、乡村村长与传教士 |
+
+#### 2–4 人群像对话（`Wave T + Wave T2` — `500` 组 / `1,353` 条）
+自动在 `4.5m` 内匹配**性别、年龄、职业与派系**完全吻合的 NPC，按每条音频实测时长精确接话，并仅对静止 NPC 开启对视、走动或结束时自动释放视线。
+
+| 批次 / 场景 | 组数 | 条数 | 触发时机 |
+|---|---:|---:|---|
+| **城镇平民闲聊**（`T1`） | `60` | `160` | 城镇街道与广场 |
+| **村庄日常对话**（`T2`） | `48` | `127` | 村庄开阔区域 |
+| **守卫值勤互聊**（`T3`） | `48` | `139` | 城镇站岗/巡逻的守卫小组 |
+| **酒馆群聊**（`T4`） | `48` | `120` | 酒馆内（酒客与女侍） |
+| **领主大厅社交**（`T5`） | `48` | `127` | 主堡与领主大厅 |
+| **派系锁定对话**（`T6`） | `48` | `120` | 约克（`t6_yk`）、兰开斯特（`t6_ln`）与苏格兰（`t6_sc`）聚落 |
+| **酒馆女侍八卦**（`T7`） | `32` | `90` | 酒馆内（纯女侍 2–3 人组） |
+| **城门盘查与商队**（`T8`） | `36` | `100` | 城镇（守卫盘查行商/平民） |
+| **市集砍价斗嘴**（`T9`） | `36` | `100` | 城镇（店主与顾客讨价还价） |
+| **地牢囚犯互聊**（`T10`） | `30` | `80` | 地牢与劫狱场景（囚犯与狱卒） |
+| **领主大厅政治交锋**（`T11`） | `36` | `100` | 领主大厅（红白玫瑰站队与朝政议论） |
+| **码头水手群聊**（`T12`） | `30` | `90` | 码头与城镇场景 |
+
+#### 海战、外籍雇佣兵与地域传闻（`Wave N / M / C5–C6` — `550` 条）
+| 分类 | 条数 | 触发时机 |
+|---|---:|---|
+| **海战：操船 / 划桨 / 风向**（`N1`） | `40` | *War Sails* / 海战场景 |
+| **海战：接舷攻防**（`N2`） | `60` | 海战接舷与守舷 |
+| **海战：撞角 / 船体破损 / 落水**（`N3`） | `50` | 海战场景 |
+| **海战：海上齐射与夺船**（`N4`） | `40` | 海战场景 |
+| **雇佣兵：法兰西 / Routiers**（`M1`） | `50` | Routier、法兰西与勃艮第雇佣军 |
+| **雇佣兵：瑞士**（`M2`） | `45` | `dadg_swiss_*` 佣兵 |
+| **雇佣兵：汉萨**（`M3`） | `25` | `hanse_*` 佣兵 |
+| **雇佣兵：盎格鲁-爱尔兰**（`M3`） | `20` | `dadg_hiberno_*` / 爱尔兰佣兵 |
+| **玫瑰战争民间传闻**（`C5`） | `120` | 提及爱德华、亨利、沃里克、图顿等的风味语音 |
+| **英伦地区方言风味**（`C6`） | `100` | 北方、康沃尔、肯特与威尔士边境口音 |
 
 #### 具名同伴
 | 分类 | 条数 | 触发时机 |
