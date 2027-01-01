@@ -440,6 +440,13 @@ namespace BattlefieldVoices
         private readonly LruShufflePool _riverPool;
         private readonly LruShufflePool _heavyMeleePool;
         private readonly LruShufflePool _dyingPool;
+        private readonly LruShufflePool _navalPool;
+        private readonly LruShufflePool _mercFrPool;
+        private readonly LruShufflePool _mercSwPool;
+        private readonly LruShufflePool _mercHnPool;
+        private readonly LruShufflePool _mercIrPool;
+        private readonly LruShufflePool _rumorPool;
+        private readonly LruShufflePool _regionalPool;
         private readonly LruShufflePool _comradeDownPool;
         private float _lastDyingShoutTime = -10f;
         private float _lastComradeDownTime = -10f;
@@ -525,6 +532,17 @@ namespace BattlefieldVoices
             _riverPool = new LruShufflePool(Grid("d13_riv_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
             _heavyMeleePool = new LruShufflePool(Grid("d15_hvy_", 1, 10, 1, 10), _rng, GlobalClipLastUse);
             _dyingPool = new LruShufflePool(Grid("d16_die_", 1, 6, 1, 10), _rng, GlobalClipLastUse);
+            _navalPool = new LruShufflePool(
+                Range("n1_nav_sail_", 1, 40)
+                .Concat(Range("n2_nav_brd_", 1, 60))
+                .Concat(Range("n3_nav_hull_", 1, 50))
+                .Concat(Range("n4_nav_vol_", 1, 40)).ToArray(), _rng, GlobalClipLastUse);
+            _mercFrPool = new LruShufflePool(Range("m1_fr_", 1, 50), _rng, GlobalClipLastUse);
+            _mercSwPool = new LruShufflePool(Range("m2_sw_", 1, 45), _rng, GlobalClipLastUse);
+            _mercHnPool = new LruShufflePool(Range("m3_hn_", 1, 25), _rng, GlobalClipLastUse);
+            _mercIrPool = new LruShufflePool(Range("m3_ir_", 1, 20), _rng, GlobalClipLastUse);
+            _rumorPool = new LruShufflePool(Range("c5_rum_", 1, 120), _rng, GlobalClipLastUse);
+            _regionalPool = new LruShufflePool(Range("c6_reg_", 1, 100), _rng, GlobalClipLastUse);
             _comradeDownPool = new LruShufflePool(Grid("d17_down_", 1, 5, 1, 10), _rng, GlobalClipLastUse);
 
             // Batch C1-C3: Great Houses (Clan) pools (linear O(N) scaling)
@@ -799,6 +817,10 @@ namespace BattlefieldVoices
                 return _riverPool.Next(ref _globalPlayCounter, waveUsed);
             }
 
+            // 0. Naval battle lines (War Sails / sea battles)
+            if (IsNavalBattle() && _rng.NextDouble() < 0.70)
+                return _navalPool.Next(ref _globalPlayCounter, waveUsed);
+
             // 2. Heavily outnumbered / desperate last stand — always relevant
             if (IsTeamOutnumbered(speaker.Team) && _rng.NextDouble() < (drastic ? 0.40 : 0.25))
                 return _lastStandPool.Next(ref _globalPlayCounter, waveUsed);
@@ -837,6 +859,17 @@ namespace BattlefieldVoices
             return null;
         }
 
+        private bool IsNavalBattle()
+        {
+            string s = Mission?.SceneName;
+            if (string.IsNullOrEmpty(s))
+                return false;
+            return s.IndexOf("naval", StringComparison.OrdinalIgnoreCase) >= 0
+                || s.IndexOf("sea_battle", StringComparison.OrdinalIgnoreCase) >= 0
+                || s.IndexOf("ship", StringComparison.OrdinalIgnoreCase) >= 0
+                || s.IndexOf("ocean", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         private string PickSiegeClip(Agent speaker, HashSet<string> waveUsed)
         {
             if (speaker?.Team != null && speaker.Team.Side == BattleSideEnum.Defender)
@@ -853,6 +886,32 @@ namespace BattlefieldVoices
             {
                 string id = speaker.Character?.StringId ?? string.Empty;
                 string name = speaker.Name ?? string.Empty;
+
+                // Foreign mercenary accent/language overrides (Wave M)
+                if ((id.IndexOf("swiss", StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("swiss", StringComparison.OrdinalIgnoreCase) >= 0) && _rng.NextDouble() < 0.65)
+                    return _mercSwPool.Next(ref _globalPlayCounter, waveUsed);
+                if ((id.IndexOf("hanse", StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("hanse", StringComparison.OrdinalIgnoreCase) >= 0) && _rng.NextDouble() < 0.65)
+                    return _mercHnPool.Next(ref _globalPlayCounter, waveUsed);
+                if ((id.IndexOf("hiberno", StringComparison.OrdinalIgnoreCase) >= 0
+                    || id.IndexOf("irish", StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("irish", StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("hiberno", StringComparison.OrdinalIgnoreCase) >= 0) && _rng.NextDouble() < 0.65)
+                    return _mercIrPool.Next(ref _globalPlayCounter, waveUsed);
+                if ((id.IndexOf("routier", StringComparison.OrdinalIgnoreCase) >= 0
+                    || id.IndexOf("western_mercenary", StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("routier", StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("french", StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("burgund", StringComparison.OrdinalIgnoreCase) >= 0) && _rng.NextDouble() < 0.65)
+                    return _mercFrPool.Next(ref _globalPlayCounter, waveUsed);
+
+                // Occasional Wars of the Roses rumors / regional flavor (Wave C5/C6)
+                double rFlavor = _rng.NextDouble();
+                if (rFlavor < 0.08)
+                    return _rumorPool.Next(ref _globalPlayCounter, waveUsed);
+                if (rFlavor < 0.13)
+                    return _regionalPool.Next(ref _globalPlayCounter, waveUsed);
 
                 string speakerKey = null;
                 if (id.IndexOf("welsh", StringComparison.OrdinalIgnoreCase) >= 0
@@ -1194,12 +1253,17 @@ namespace BattlefieldVoices
             const int maxPerPass = 1;
             double perSoldierChance = Math.Min(0.02, 0.002 * BattlefieldVoicesSettings.ModFrequencyScale);
 
-            for (int i = 0; i < agents.Count && triggered < maxPerPass; i++)
+            int agentCount = agents.Count;
+            if (agentCount == 0)
+                return;
+            int startIdx = _rng.Next(agentCount);
+
+            for (int step = 0; step < agentCount && triggered < maxPerPass; step++)
             {
                 if (_pending.Count >= MaxPendingShouts)
                     break;
 
-                Agent a = agents[i];
+                Agent a = agents[(startIdx + step) % agentCount];
                 if (a == null || !a.IsActive() || !a.IsHuman || a.IsMainAgent || a.Team == null || a.Team.Side == BattleSideEnum.None)
                     continue;
                 if (a.Character == null || a.Age < 16f)
@@ -1260,6 +1324,9 @@ namespace BattlefieldVoices
             _waveUsedClips.Clear();
             int waveQueued = 0;
 
+            // Shuffle (team, formation) pairs so allied & enemy teams have an equal shot
+            // instead of Mission.Teams[0] consuming the entire wave budget every time.
+            var candidates = new List<Formation>(16);
             for (int ti = 0; ti < Mission.Teams.Count; ti++)
             {
                 Team team = Mission.Teams[ti];
@@ -1268,7 +1335,6 @@ namespace BattlefieldVoices
                 if (won && team.IsPlayerEnemy)
                     continue;
 
-                bool isEnemy = team.IsPlayerEnemy;
                 var formations = team.FormationsIncludingEmpty;
                 if (formations == null)
                     continue;
@@ -1276,90 +1342,107 @@ namespace BattlefieldVoices
                 for (int fi = 0; fi < formations.Count; fi++)
                 {
                     Formation f = formations[fi];
-                    if (f == null || f.CountOfUnits < 3)
-                        continue;
+                    if (f != null && f.CountOfUnits >= 3)
+                        candidates.Add(f);
+                }
+            }
 
-                    if (waveQueued >= maxWave || _pending.Count >= MaxPendingShouts)
-                        return;
+            for (int i = candidates.Count - 1; i > 0; i--)
+            {
+                int j = _rng.Next(i + 1);
+                Formation tmp = candidates[i];
+                candidates[i] = candidates[j];
+                candidates[j] = tmp;
+            }
 
-                    if (!forceInitial && _rng.NextDouble() > chance)
-                        continue;
+            for (int ci = 0; ci < candidates.Count; ci++)
+            {
+                Formation f = candidates[ci];
+                Team team = f.Team;
+                if (team == null)
+                    continue;
+                bool isEnemy = team.IsPlayerEnemy;
 
-                    var picked = PickDistinctAgentsInFormation(f, 1, now);
-                    if (picked.Count == 0)
-                        continue;
+                if (waveQueued >= maxWave || _pending.Count >= MaxPendingShouts)
+                    return;
 
-                    Agent speaker = picked[0];
-                    bool isMounted = speaker.HasMount;
+                if (!forceInitial && _rng.NextDouble() > chance)
+                    continue;
 
-                    string clip = null;
-                    if (won)
+                var picked = PickDistinctAgentsInFormation(f, 1, now);
+                if (picked.Count == 0)
+                    continue;
+
+                Agent speaker = picked[0];
+                bool isMounted = speaker.HasMount;
+
+                string clip = null;
+                if (won)
+                {
+                    double wr = _rng.NextDouble();
+                    if (wr < 0.40)
+                        clip = _aftermathPool.Next(ref _globalPlayCounter, _waveUsedClips);
+                    else if (wr < 0.72)
+                        clip = TryPickFactionClip(speaker, _rng.NextDouble() < 0.30, _waveUsedClips);
+                    if (clip == null) clip = _vicPool.Next(ref _globalPlayCounter, _waveUsedClips);
+                }
+                else if (forceInitial)
+                {
+                    if (isMounted) clip = _cavPool.Next(ref _globalPlayCounter, _waveUsedClips);
+                    else
                     {
-                        double wr = _rng.NextDouble();
-                        if (wr < 0.40)
-                            clip = _aftermathPool.Next(ref _globalPlayCounter, _waveUsedClips);
-                        else if (wr < 0.72)
-                            clip = TryPickFactionClip(speaker, _rng.NextDouble() < 0.30, _waveUsedClips);
-                        if (clip == null) clip = _vicPool.Next(ref _globalPlayCounter, _waveUsedClips);
+                        clip = _rng.NextDouble() < 0.50 ? TryPickFactionClip(speaker, wantNegative: false, _waveUsedClips) : null;
+                        if (clip == null) clip = (_rng.NextDouble() < 0.55 ? _prePool : _stdPool).Next(ref _globalPlayCounter, _waveUsedClips);
                     }
-                    else if (forceInitial)
+                }
+                else if (Mission.IsSiegeBattle)
+                {
+                    double sr = _rng.NextDouble();
+                    if (sr < 0.75)
+                        clip = PickSiegeClip(speaker, _waveUsedClips);
+                    else if (sr < 0.90)
+                        clip = TryPickFactionClip(speaker, wantNegative: _rng.NextDouble() < (drastic ? 0.72 : 0.55), _waveUsedClips);
+                    else
+                        clip = TryPickContextClip(speaker, drastic, _waveUsedClips);
+                    if (clip == null)
+                        clip = PickSiegeClip(speaker, _waveUsedClips);
+                }
+                else
+                {
+                    double roll = _rng.NextDouble();
+                    if (roll < 0.35)
+                        clip = TryPickContextClip(speaker, drastic, _waveUsedClips);
+                    if (clip == null && roll < (drastic ? 0.80 : 0.70))
+                        clip = TryPickFactionClip(speaker, wantNegative: _rng.NextDouble() < (drastic ? 0.72 : 0.55), _waveUsedClips);
+                }
+
+                if (clip == null)
+                {
+                    if (Mission.IsSiegeBattle)
                     {
-                        if (isMounted) clip = _cavPool.Next(ref _globalPlayCounter, _waveUsedClips);
-                        else
-                        {
-                            clip = _rng.NextDouble() < 0.50 ? TryPickFactionClip(speaker, wantNegative: false, _waveUsedClips) : null;
-                            if (clip == null) clip = (_rng.NextDouble() < 0.55 ? _prePool : _stdPool).Next(ref _globalPlayCounter, _waveUsedClips);
-                        }
+                        clip = (_rng.NextDouble() < 0.75 ? PickSiegeClip(speaker, _waveUsedClips) : _cryPool.Next(ref _globalPlayCounter, _waveUsedClips));
                     }
-                    else if (Mission.IsSiegeBattle)
+                    else if (isMounted)
                     {
-                        double sr = _rng.NextDouble();
-                        if (sr < 0.75)
-                            clip = PickSiegeClip(speaker, _waveUsedClips);
-                        else if (sr < 0.90)
-                            clip = TryPickFactionClip(speaker, wantNegative: _rng.NextDouble() < (drastic ? 0.72 : 0.55), _waveUsedClips);
-                        else
-                            clip = TryPickContextClip(speaker, drastic, _waveUsedClips);
-                        if (clip == null)
-                            clip = PickSiegeClip(speaker, _waveUsedClips);
+                        double r = _rng.NextDouble();
+                        clip = (r < 0.45 ? _cavPool : (r < 0.80 ? _cryPool : _stdPool)).Next(ref _globalPlayCounter, _waveUsedClips);
+                    }
+                    else if (isEnemy)
+                    {
+                        double r = _rng.NextDouble();
+                        clip = (r < 0.30 ? _warnPool : (r < 0.65 ? _cryPool : _chgPool)).Next(ref _globalPlayCounter, _waveUsedClips);
                     }
                     else
                     {
-                        double roll = _rng.NextDouble();
-                        if (roll < 0.35)
-                            clip = TryPickContextClip(speaker, drastic, _waveUsedClips);
-                        if (clip == null && roll < (drastic ? 0.80 : 0.70))
-                            clip = TryPickFactionClip(speaker, wantNegative: _rng.NextDouble() < (drastic ? 0.72 : 0.55), _waveUsedClips);
+                        double r = _rng.NextDouble();
+                        clip = (r < 0.40 ? _cryPool : (r < 0.70 ? _chgPool : _holdPool)).Next(ref _globalPlayCounter, _waveUsedClips);
                     }
-
-                    if (clip == null)
-                    {
-                        if (Mission.IsSiegeBattle)
-                        {
-                            clip = (_rng.NextDouble() < 0.75 ? PickSiegeClip(speaker, _waveUsedClips) : _cryPool.Next(ref _globalPlayCounter, _waveUsedClips));
-                        }
-                        else if (isMounted)
-                        {
-                            double r = _rng.NextDouble();
-                            clip = (r < 0.45 ? _cavPool : (r < 0.80 ? _cryPool : _stdPool)).Next(ref _globalPlayCounter, _waveUsedClips);
-                        }
-                        else if (isEnemy)
-                        {
-                            double r = _rng.NextDouble();
-                            clip = (r < 0.30 ? _warnPool : (r < 0.65 ? _cryPool : _chgPool)).Next(ref _globalPlayCounter, _waveUsedClips);
-                        }
-                        else
-                        {
-                            double r = _rng.NextDouble();
-                            clip = (r < 0.40 ? _cryPool : (r < 0.70 ? _chgPool : _holdPool)).Next(ref _globalPlayCounter, _waveUsedClips);
-                        }
-                    }
-
-                    float delay = 0.15f + (float)(_rng.NextDouble() * 3.2);
-                    Schedule(delay, clip, speaker);
-                    _lastSpokenByAgent[speaker.Index] = now;
-                    waveQueued++;
                 }
+
+                float delay = 0.15f + (float)(_rng.NextDouble() * 3.2);
+                Schedule(delay, clip, speaker);
+                _lastSpokenByAgent[speaker.Index] = now;
+                waveQueued++;
             }
         }
 
@@ -1679,10 +1762,13 @@ namespace BattlefieldVoices
                     float preloadRad = MovingVoiceTracker.GetEffectivePreloadRadius();
                     bool shouldPlayAudio = speaker.IsMainAgent
                         || (preloadRad > 0f && (main == null || !main.IsActive() || pos.DistanceSquared(main.Position) <= preloadRad * preloadRad));
+                    bool playedAudio = speaker.IsMainAgent;
                     if (shouldPlayAudio)
                     {
-                        MovingVoiceTracker.PlayAttached(Mission, soundId, speaker, isPriority: speaker.IsMainAgent);
+                        playedAudio = MovingVoiceTracker.PlayAttached(Mission, soundId, speaker, isPriority: speaker.IsMainAgent);
                     }
+                    if (!playedAudio)
+                        return;
                     SpeakerLabelTracker.Notify(speaker, pos, stem, false);
 
                     if (BattlefieldVoicesSettings.ConsoleLogsEnabled

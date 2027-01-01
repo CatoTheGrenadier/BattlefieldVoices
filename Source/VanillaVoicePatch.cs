@@ -65,10 +65,14 @@ namespace BattlefieldVoices
                     return true;
 
                 int pct = BattlefieldVoicesSettings.VanillaVoicePercentClamped;
-                if (pct >= 100)
-                    return true;
                 if (pct <= 0)
                     return false;
+
+                bool ducking = MovingVoiceTracker.IsNearOrPriorityPlaying();
+                if (ducking)
+                    pct = Math.Max(5, pct / 4);
+                else if (pct >= 100)
+                    return true;
 
                 lock (Sync)
                 {

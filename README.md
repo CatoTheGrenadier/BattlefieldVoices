@@ -1,12 +1,13 @@
 # BattlefieldVoices
 
-A context-aware battlefield & ambient voice mod for *Mount & Blade II: Bannerlord* (built for the *War of the Roses* / *Dell'arte della Guerra* era), bundling **6,500 custom 3D voice lines** (plus **111 optional Ellie Williams 3D lines** in `EllieWilliams` and **229 2D companion dialogue clips**) with floating subtitles, 2–4 person group conversations, and MCMv5 configuration.
+A context-aware battlefield & ambient voice mod for *Mount & Blade II: Bannerlord* (built for the *War of the Roses* / *Dell'arte della Guerra* era), bundling **7,610 custom 3D voice lines** (plus **111 optional Ellie Williams 3D lines** in `EllieWilliams` and **229 2D companion dialogue clips**) with floating subtitles, **500** 2–4 person group conversations, and MCMv5 configuration.
 
-> **Latest Update (Wave D + Wave P + Wave T — 6,500 bundled 3D entries)**:
-> - **Wave D (`+1,310` battle clips)**: Anti-cavalry brace, siege breaches/bombardment/ladders/keep last stand/sally out, flanked/flanking, under-volley, commander down, dismount, reform, terrain, heavy melee screams, dying last breaths, comrade down, and Great House reinforcements (`de Vere`, `Campbell`, `Howard`, `MacDonald`, `Douglas`, `Clifford`, `Beaufort`, `Tudor`, `Woodville`, `Stewart`).
-> - **Wave P (`+1,215` peaceful/stealth/arena clips)**: Town & village civilians (age & gender matched), guards, tavern patrons & tavern maids (with flirting), lord's hall nobles, prison breaks, dungeon prisoners, town stealth, hideouts, tournament arenas, alleys/gangsters, besieged civilians, night patrol, royal entourage, market hawkers, gate guards, docks, notables (shopkeepers/headmen/preachers), and faction-locked town chatter.
-> - **Wave T (`+793` clips in `300` multi-turn group conversations)**: Real 2–4 person conversations matched by gender, occupation, age, and faction with turn-by-turn duration-accurate pacing and gaze handling.
-> - **Polish**: Tighter siege gating, gate-only voice budget (no mid-sentence preemption chops), moving 3D `SoundEvent` tracking, distance-based preload/culling, full MCMv5 `Ambient Voices` per-scenario density controls, and `EllieWilliams` standalone conversation audio compatibility.
+> **Latest Update (Wave N + Wave M + Wave T2 + Wave C5/C6 — 7,610 bundled 3D entries)**:
+> - **Wave N (`+190` naval clips)**: Sailing/oars/wind calls, boarding attack & defense, hull damage/ramming/man overboard, and sea volleys/capture cries for *War Sails* sea battles.
+> - **Wave M (`+140` foreign mercenary clips)**: Accented English + occasional native shouts for **French/Routier** (`m1_fr_`), **Swiss** (`m2_sw_`), **Hanseatic** (`m3_hn_`), and **Anglo-Irish** (`m3_ir_`) mercenaries.
+> - **Wave T2 (`+560` clips in `200` new multi-turn group conversations — `500` total)**: Tavern maid gossip (`batchT7`), gate checks (`batchT8`), market haggling (`batchT9`), dungeon prisoner chatter (`batchT10`), lord's hall political banter (`batchT11`), and dockhand crew chatter (`batchT12`).
+> - **Wave C5/C6 (`+220` rumors & regional clips)**: Wars of the Roses rumors (`c5_rum_`) and regional English accents/flavor (`c6_reg_`).
+> - **Audio Engine Polish**: Two-tier voice budget (reserved near-field slots `<= 15m` + battle-size scaled mid-field pool), softened priority ducking, strict audio/subtitle sync, dynamic vanilla scream ducking (`VanillaVoicePatch`), and shuffled team/formation selection so allied & enemy teams speak fairly.
 
 [中文说明](#中文说明)
 
@@ -14,7 +15,7 @@ A context-aware battlefield & ambient voice mod for *Mount & Blade II: Bannerlor
 
 ## Features
 
-- **6,500 Bundled 3D Voice Lines (+111 optional Ellie Williams lines in `EllieWilliams`) & 229 2D Companion Clips**
+- **7,610 Bundled 3D Voice Lines (+111 optional Ellie Williams lines in `EllieWilliams`) & 229 2D Companion Clips**
   Covers pre-battle tension, advancing, holding formations, shield walls, squares, wedges, retreats, standard rallies, cavalry charges, archer volleys, sieges (split by attacker vs. defender), flank warnings, kills, routs, victories, and post-battle aftermath.
 - **Faction & Anti-Faction System (`O(N)` Architecture)**
   Dedicated positive lines for **House of York**, **House of Lancaster**, **Crown of Scotland**, **Lordship of the Isles**, **Welsh**, **Mercenaries (Routiers)**, and **Outlaws**, plus speaker-agnostic `anti_<faction>` taunt pools usable by any opposing side.
@@ -159,17 +160,18 @@ dotnet build Source\BattlefieldVoices.csproj -c Release -o bin\Win64_Shipping_Cl
 
 ## 中文说明
 
-**BattlefieldVoices** 是为《骑马与砍杀2：霸主》（适配 *War of the Roses* / *Dell'arte della Guerra* 玫瑰战争时代）制作的战场与市井语音 Mod，本仓库内置 **6,500 条定制 3D 语音**（另含已迁入 `EllieWilliams` 的 **111 条可选 Ellie 3D 语音** 与 **229 个 2D 同伴对话音频**），并配有随距离缩放的头顶悬浮字幕、2–4 人群像对话与完整的 MCMv5 自定义菜单。
+**BattlefieldVoices** 是为《骑马与砍杀2：霸主》（适配 *War of the Roses* / *Dell'arte della Guerra* 玫瑰战争时代）制作的战场与市井语音 Mod，本仓库内置 **7,610 条定制 3D 语音**（另含已迁入 `EllieWilliams` 的 **111 条可选 Ellie 3D 语音** 与 **229 个 2D 同伴对话音频**），并配有随距离缩放的头顶悬浮字幕、**500 组** 2–4 人群像对话与完整的 MCMv5 自定义菜单。
 
-> **最新更新（Wave D + Wave P + Wave T — 本仓库内置 6,500 条 3D 语音）**：
-> - **Wave D（`+1,310` 条战场与战术语音）**：反骑兵长枪拒马、攻城破门/缺口/炮击/云梯/主堡死战/出城反击、侧翼受袭与包抄、箭雨压制、主将倒地反应、下马/上马、交锋间歇重整、高坡/涉水、重度肉搏惨烈嘶吼、临终遗言、目睹战友倒下，以及显赫家族薄弱池补强（`de Vere`、`Campbell`、`Howard`、`MacDonald`、`Douglas`、`Clifford`、`Beaufort`、`Tudor`、`Woodville`、`Stewart`）。
-> - **Wave P（`+1,215` 条和平/潜行/劫狱/市井语音）**：城镇与村庄平民（严格区分性别与年龄）、守卫、酒馆男客与酒馆女侍（含调情）、领主大厅贵族、劫狱救领主、地牢囚犯、潜入敌城、强盗营地夜袭、竞技场锦标赛、小巷帮派、围城平民、夜巡宵禁、国王/大贵族驾临、市集叫卖、城门守卫、码头水手、身份要人（商人店主/村长乡绅/教士），以及严格按聚落归属锁定的派系闲聊。
-> - **Wave T（`+793` 条 / `300` 组 2–4 人群像对话）**：严格匹配性别、职业、年龄与派系，按每条音频实际时长精确接话，仅对静止 NPC 启用对视并在结束/走动时自动释放视线。
-> - **体验优化**：收紧攻城触发防野战串台；并发预算改为仅拦截新开麦（不再半途掐断正在播放的语音）；动态移动 3D 声源与超距实时卸载；MCMv5 新增 `Ambient Voices` 分组可按场景独立调节密度；兼容 `EllieWilliams` 完全独立运行。
+> **最新更新（Wave N + Wave M + Wave T2 + Wave C5/C6 — 本仓库内置 7,610 条 3D 语音）**：
+> - **Wave N（`+190` 条海战 / 航海语音）**：操船/风向/划桨、接舷攻防、撞角/船体破损/落水警报、海上齐射与夺船胜利。
+> - **Wave M（`+140` 条外籍雇佣兵语音）**：**法兰西 / Routier**（`m1_fr_`）、**瑞士**（`m2_sw_`）、**汉萨**（`m3_hn_`）与 **盎格鲁-爱尔兰**（`m3_ir_`）口音英语及偶发母语战吼。
+> - **Wave T2（`+560` 条 / 新增 `200` 组群聊，现共 `500` 组）**：酒馆女侍八卦（`batchT7`）、城门盘查（`batchT8`）、市集砍价（`batchT9`）、地牢囚犯互聊（`batchT10`）、领主大厅政治交锋（`batchT11`）与码头水手群聊（`batchT12`）。
+> - **Wave C5/C6（`+220` 条传闻与地区方言）**：玫瑰战争民间传闻（`c5_rum_`）与英伦地区风味口音（`c6_reg_`）。
+> - **音频调度升级**：双层独立并发槽位（贴身 `<= 15m` 专属槽 + 随战场规模动态扩展的中距池）、柔和主角避让、音画严格同步、原版嚎叫动态避让（`VanillaVoicePatch`），并修复友军/敌军抽签公平性（随机遍历起点 + 编队洗牌）。
 
 ### 主要功能
 
-- **6,500 条内置 3D 语音（+ `EllieWilliams` 独立 111 条）+ 229 个 2D 同伴语音**
+- **7,610 条内置 3D 语音（+ `EllieWilliams` 独立 111 条）+ 229 个 2D 同伴语音**
   覆盖战前、推进、阵型（盾墙/方阵/楔形/撤退）、军旗集结、骑兵冲锋、长弓齐射、攻城（已严格区分攻方与守方）、预警、击杀、溃逃、胜利与战后打扫战场。
 - **线性 `O(N)` 派系与 Anti-Faction 嘲讽体系**
   支持 **约克（York）**、**兰开斯特（Lancaster）**、**苏格兰（Scotland）**、**群岛领主（Isles）**、**威尔士（Welsh）**、**雇佣兵（Mercenaries）** 与 **流寇（Outlaws）**。敌对嘲讽池（`anti_<faction>`）不提及说话者自身派系，任何阵营对战该派系时都可直接复用。

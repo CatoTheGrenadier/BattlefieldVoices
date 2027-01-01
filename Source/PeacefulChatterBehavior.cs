@@ -407,7 +407,7 @@ namespace BattlefieldVoices
             return BattlefieldVoicesSettings.TownDensityScale;
         }
 
-        private bool TryStartGroupConversation(float now, bool isTavern, bool isHall, List<Agent> candidates)
+        private bool TryStartGroupConversation(float now, bool isTavern, bool isHall, bool isPrison, List<Agent> candidates)
         {
             var settlement = Settlement.CurrentSettlement;
             bool isVillage = settlement != null && settlement.IsVillage;
@@ -418,21 +418,38 @@ namespace BattlefieldVoices
             bool isScot = string.Equals(facId, "khuzait", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(culId, "khuzait", StringComparison.OrdinalIgnoreCase);
 
-            // Shuffle a quick sample of Wave T groups matching the current scene
+            // Shuffle a quick sample of Wave T & T2 groups matching the current scene
             var all = AmbientConversations.All;
-            var matchedGroups = new List<ConvGroup>(32);
+            var matchedGroups = new List<ConvGroup>(64);
             for (int i = 0; i < all.Length; i++)
             {
                 var g = all[i];
-                if (g.Batch == "batchT4" && isTavern) matchedGroups.Add(g);
-                else if (g.Batch == "batchT5" && isHall) matchedGroups.Add(g);
-                else if (g.Batch == "batchT2" && !isTavern && !isHall && isVillage) matchedGroups.Add(g);
-                else if ((g.Batch == "batchT1" || g.Batch == "batchT3") && !isTavern && !isHall && !isVillage) matchedGroups.Add(g);
-                else if (g.Batch == "batchT6" && !isVillage)
+                if (isPrison)
                 {
-                    if (g.Id.StartsWith("t6_yk", StringComparison.Ordinal) && isYork) matchedGroups.Add(g);
-                    else if (g.Id.StartsWith("t6_ln", StringComparison.Ordinal) && isLanc) matchedGroups.Add(g);
-                    else if (g.Id.StartsWith("t6_sc", StringComparison.Ordinal) && isScot) matchedGroups.Add(g);
+                    if (g.Batch == "batchT10") matchedGroups.Add(g);
+                }
+                else if (isTavern)
+                {
+                    if (g.Batch == "batchT4" || g.Batch == "batchT7") matchedGroups.Add(g);
+                }
+                else if (isHall)
+                {
+                    if (g.Batch == "batchT5" || g.Batch == "batchT11") matchedGroups.Add(g);
+                }
+                else if (isVillage)
+                {
+                    if (g.Batch == "batchT2") matchedGroups.Add(g);
+                }
+                else
+                {
+                    if (g.Batch == "batchT1" || g.Batch == "batchT3" || g.Batch == "batchT8" || g.Batch == "batchT9" || g.Batch == "batchT12")
+                        matchedGroups.Add(g);
+                    else if (g.Batch == "batchT6")
+                    {
+                        if (g.Id.StartsWith("t6_yk", StringComparison.Ordinal) && isYork) matchedGroups.Add(g);
+                        else if (g.Id.StartsWith("t6_ln", StringComparison.Ordinal) && isLanc) matchedGroups.Add(g);
+                        else if (g.Id.StartsWith("t6_sc", StringComparison.Ordinal) && isScot) matchedGroups.Add(g);
+                    }
                 }
             }
 
@@ -603,10 +620,10 @@ namespace BattlefieldVoices
             if (candidates.Count == 0)
                 return;
 
-            // Prioritize real 2-4 person group conversations (Wave T) when nearby NPCs match!
-            if (!isStealth && !isHideout && !isArena && !isPrison && candidates.Count >= 2 && _rng.NextDouble() < 0.70)
+            // Prioritize real 2-4 person group conversations (Wave T & T2) when nearby NPCs match!
+            if (!isStealth && !isHideout && !isArena && candidates.Count >= 2 && _rng.NextDouble() < 0.70)
             {
-                if (TryStartGroupConversation(now, isTavern, isHall, candidates))
+                if (TryStartGroupConversation(now, isTavern, isHall, isPrison, candidates))
                     return;
             }
 
@@ -875,7 +892,8 @@ namespace BattlefieldVoices
             Vec3 pos = speaker.GetEyeGlobalPosition();
             if (BattlefieldVoicesSettings.NearPriorityRadiusMeters > 0f)
             {
-                MovingVoiceTracker.PlayAttached(Mission, soundId, speaker, isPriority: false, isAmbient: true);
+                if (!MovingVoiceTracker.PlayAttached(Mission, soundId, speaker, isPriority: false, isAmbient: true))
+                    return;
             }
             SpeakerLabelTracker.Notify(speaker, pos, clip, false);
 

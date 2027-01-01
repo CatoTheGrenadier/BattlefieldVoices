@@ -19,13 +19,19 @@ namespace BattlefieldVoices
             public Agent Speaker;
             public float ExpireTime;
             public bool IsPriority;
+            public bool IsNearField;
         }
 
         private const int MaxTrackedEvents = 24;
+        private const int ReservedNearFieldSlots = 2;
+        private const float NearFieldRadiusMeters = 15.0f;
+        private const float NearFieldRadiusSq = NearFieldRadiusMeters * NearFieldRadiusMeters;
         private const float MaxLifetimeSec = 14.0f;
         private const float MinTrooperStartGapSec = 0.45f;
+        private const float MinNearFieldStartGapSec = 0.10f;
         private const float MinAmbientStartGapSec = 0.18f;
         private const float PriorityDuckDurationSec = 1.2f;
+        private const float NearFieldPriorityDuckSec = 0.30f;
         private const float MaxAutoPreloadRadiusMeters = 150.0f;
         private const float DistanceCullHysteresisMeters = 15.0f;
 
@@ -49,16 +55,68 @@ namespace BattlefieldVoices
         private static readonly object Sync = new object();
         private static readonly List<ActiveVoice> Active = new List<ActiveVoice>(MaxTrackedEvents);
         private static float _lastTrooperStartTime = -10f;
-        private static float _duckTroopersUntil = -10f;
+        private static float _lastNearFieldStartTime = -10f;
+        private static float _duckMidFieldUntil = -10f;
+        private static float _duckNearFieldUntil = -10f;
+        private static float _nextSizeCheckTime = -10f;
+        private static int _cachedAliveHumans = 0;
 
-        public static void PlayAttached(Mission mission, int soundId, Agent speaker, bool isPriority = false, bool isAmbient = false)
+        private static void GetBattleScaledBudgets(Mission mission, float now, bool isAmbient, out int nearSlots, out int midSlots)
+        {
+            nearSlots = ReservedNearFieldSlots;
+            if (isAmbient)
+            {
+                midSlots = BattlefieldVoicesSettings.MaxAmbientVoices;
+                return;
+            }
+
+            if (now >= _nextSizeCheckTime || now < _nextSizeCheckTime - 2f)
+            {
+                _nextSizeCheckTime = now + 1.0f;
+                int count = 0;
+                try
+                {
+                    var agents = mission.Agents;
+                    if (agents != null)
+                    {
+                        for (int i = 0; i < agents.Count; i++)
+                        {
+                            Agent a = agents[i];
+                            if (a != null && a.IsActive() && a.IsHuman)
+                                count++;
+                        }
+                    }
+                }
+                catch { }
+                _cachedAliveHumans = count;
+            }
+
+            int baseMid = BattlefieldVoicesSettings.MaxSimultaneousVoices;
+            int bonus = 0;
+            if (_cachedAliveHumans >= 800) { bonus = 4; nearSlots = ReservedNearFieldSlots + 1; }
+            else if (_cachedAliveHumans >= 500) bonus = 3;
+            else if (_cachedAliveHumans >= 250) bonus = 2;
+            else if (_cachedAliveHumans >= 80) bonus = 1;
+
+            midSlots = Math.Min(10, baseMid + bonus);
+        }
+
+        /// <summary>
+        /// Plays a 3D voice event attached to a moving speaker using a two-tier voice budget:
+        /// - Near-field (<= 15m): dedicated reserved slots + short gap + mild hero ducking.
+        /// - Mid-field (> 15m): separate MCM-sized pool so distant voices fade in naturally
+        ///   as you walk through them without starving nearby speakers or cutting mid-sentence.
+        /// Returns true if audio was actually started (so subtitles stay strictly in sync).
+        /// </summary>
+        public static bool PlayAttached(Mission mission, int soundId, Agent speaker, bool isPriority = false, bool isAmbient = false)
         {
             if (mission == null || soundId < 0 || speaker == null || !speaker.IsActive())
-                return;
+                return false;
 
             float now = mission.CurrentTime;
             Vec3 pos = speaker.GetEyeGlobalPosition();
             Vec3 refPos = (Agent.Main != null && Agent.Main.IsActive()) ? Agent.Main.Position : pos;
+            bool isNearField = !isPriority && speaker.Position.DistanceSquared(refPos) <= NearFieldRadiusSq;
 
             lock (Sync)
             {
@@ -67,49 +125,57 @@ namespace BattlefieldVoices
 
                 if (isPriority)
                 {
-                    _duckTroopersUntil = Math.Max(_duckTroopersUntil, now + PriorityDuckDurationSec);
+                    _duckMidFieldUntil = Math.Max(_duckMidFieldUntil, now + PriorityDuckDurationSec);
+                    _duckNearFieldUntil = Math.Max(_duckNearFieldUntil, now + NearFieldPriorityDuckSec);
                 }
                 else
                 {
-                    // Let recent player / Ellie / Beth voice breathe cleanly
-                    if (now < _duckTroopersUntil)
-                        return;
+                    // Softened priority ducking: keep mid-field quiet longer so hero lines breathe,
+                    // while near-field speakers recover quickly and don't feel muted right beside you.
+                    if (isNearField)
+                    {
+                        if (now < _duckNearFieldUntil)
+                            return false;
+                        if (now - _lastNearFieldStartTime < MinNearFieldStartGapSec)
+                            return false;
+                    }
+                    else
+                    {
+                        if (now < _duckMidFieldUntil)
+                            return false;
+                        float minGap = isAmbient ? MinAmbientStartGapSec : MinTrooperStartGapSec;
+                        if (now - _lastTrooperStartTime < minGap)
+                            return false;
+                    }
 
-                    // Stagger starts gently so voices never mash on the exact same frame
-                    float minGap = isAmbient ? MinAmbientStartGapSec : MinTrooperStartGapSec;
-                    if (now - _lastTrooperStartTime < minGap)
-                        return;
-
-                    int maxVoices = isAmbient
-                        ? BattlefieldVoicesSettings.MaxAmbientVoices
-                        : BattlefieldVoicesSettings.MaxSimultaneousVoices;
-                    int activeTroopers = 0;
-                    int farthestIdx = -1;
-                    float farthestDistSq = -1f;
+                    GetBattleScaledBudgets(mission, now, isAmbient, out int maxNearVoices, out int maxMidVoices);
+                    int activeNear = 0;
+                    int activeMid = 0;
 
                     for (int i = 0; i < Active.Count; i++)
                     {
                         ActiveVoice v = Active[i];
                         if (v.IsPriority)
                             continue;
-                        activeTroopers++;
-                        float dSq = (v.Speaker != null && v.Speaker.IsActive())
-                            ? v.Speaker.Position.DistanceSquared(refPos)
-                            : float.MaxValue;
-                        if (dSq > farthestDistSq)
-                        {
-                            farthestDistSq = dSq;
-                            farthestIdx = i;
-                        }
+                        if (v.IsNearField)
+                            activeNear++;
+                        else
+                            activeMid++;
                     }
 
-                    if (activeTroopers >= maxVoices)
+                    // Gate at start only — never kick an already-playing voice mid-sentence!
+                    if (isNearField)
                     {
-                        // Gate at start only — never kick an already-playing voice mid-sentence!
-                        return;
+                        if (activeNear >= maxNearVoices)
+                            return false;
+                        _lastNearFieldStartTime = now;
                     }
-
-                    _lastTrooperStartTime = now;
+                    else
+                    {
+                        if (activeMid >= maxMidVoices)
+                            return false;
+                        _lastTrooperStartTime = now;
+                    }
                 }
             }
 
@@ -135,10 +201,11 @@ namespace BattlefieldVoices
                                     Event = ev,
                                     Speaker = speaker,
                                     ExpireTime = now + MaxLifetimeSec,
-                                    IsPriority = isPriority
+                                    IsPriority = isPriority,
+                                    IsNearField = isNearField
                                 });
                             }
-                            return;
+                            return true;
                         }
                         ev.Release();
                     }
@@ -152,9 +219,11 @@ namespace BattlefieldVoices
             try
             {
                 mission.MakeSound(soundId, pos, false, true, speaker.Index, -1);
+                return true;
             }
             catch
             {
+                return false;
             }
         }
 
@@ -205,6 +274,28 @@ namespace BattlefieldVoices
             }
         }
 
+        public static bool IsNearOrPriorityPlaying()
+        {
+            lock (Sync)
+            {
+                for (int i = 0; i < Active.Count; i++)
+                {
+                    ActiveVoice v = Active[i];
+                    if (!v.IsPriority && !v.IsNearField)
+                        continue;
+                    try
+                    {
+                        if (v.Event != null && v.Event.IsValid && v.Event.IsPlaying())
+                            return true;
+                    }
+                    catch
+                    {
+                    }
+                }
+                return false;
+            }
+        }
+
         public static void Clear()
         {
             lock (Sync)
@@ -215,7 +306,11 @@ namespace BattlefieldVoices
                 }
                 Active.Clear();
                 _lastTrooperStartTime = -10f;
-                _duckTroopersUntil = -10f;
+                _lastNearFieldStartTime = -10f;
+                _duckMidFieldUntil = -10f;
+                _duckNearFieldUntil = -10f;
+                _nextSizeCheckTime = -10f;
+                _cachedAliveHumans = 0;
             }
         }
 
