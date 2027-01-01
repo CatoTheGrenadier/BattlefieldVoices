@@ -1,6 +1,12 @@
 # BattlefieldVoices
 
-A context-aware battlefield voice mod for *Mount & Blade II: Bannerlord* (built for the *War of the Roses* / *Dell'arte della Guerra* era), adding **3,293 custom 3D voice lines** and **229 2D companion dialogue clips** with floating subtitles and MCMv5 configuration.
+A context-aware battlefield & ambient voice mod for *Mount & Blade II: Bannerlord* (built for the *War of the Roses* / *Dell'arte della Guerra* era), bundling **6,500 custom 3D voice lines** (plus **111 optional Ellie Williams 3D lines** in `EllieWilliams` and **229 2D companion dialogue clips**) with floating subtitles, 2–4 person group conversations, and MCMv5 configuration.
+
+> **Latest Update (Wave D + Wave P + Wave T — 6,500 bundled 3D entries)**:
+> - **Wave D (`+1,310` battle clips)**: Anti-cavalry brace, siege breaches/bombardment/ladders/keep last stand/sally out, flanked/flanking, under-volley, commander down, dismount, reform, terrain, heavy melee screams, dying last breaths, comrade down, and Great House reinforcements (`de Vere`, `Campbell`, `Howard`, `MacDonald`, `Douglas`, `Clifford`, `Beaufort`, `Tudor`, `Woodville`, `Stewart`).
+> - **Wave P (`+1,215` peaceful/stealth/arena clips)**: Town & village civilians (age & gender matched), guards, tavern patrons & tavern maids (with flirting), lord's hall nobles, prison breaks, dungeon prisoners, town stealth, hideouts, tournament arenas, alleys/gangsters, besieged civilians, night patrol, royal entourage, market hawkers, gate guards, docks, notables (shopkeepers/headmen/preachers), and faction-locked town chatter.
+> - **Wave T (`+793` clips in `300` multi-turn group conversations)**: Real 2–4 person conversations matched by gender, occupation, age, and faction with turn-by-turn duration-accurate pacing and gaze handling.
+> - **Polish**: Tighter siege gating, gate-only voice budget (no mid-sentence preemption chops), moving 3D `SoundEvent` tracking, distance-based preload/culling, full MCMv5 `Ambient Voices` per-scenario density controls, and `EllieWilliams` standalone conversation audio compatibility.
 
 [中文说明](#中文说明)
 

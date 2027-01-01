@@ -43,6 +43,16 @@ namespace BattlefieldVoices
                 bool isArena = scene.IndexOf("arena", StringComparison.OrdinalIgnoreCase) >= 0
                     || scene.IndexOf("tournament", StringComparison.OrdinalIgnoreCase) >= 0;
 
+                if (mission.GetMissionBehavior<PeacefulChatterBehavior>() == null)
+                {
+                    mission.AddMissionBehavior(new PeacefulChatterBehavior());
+                }
+
+                if (mission.GetMissionBehavior<SpeakerLabelMissionView>() == null)
+                {
+                    mission.AddMissionBehavior(new SpeakerLabelMissionView());
+                }
+
                 if (isArena)
                     return;
 
@@ -59,6 +69,11 @@ namespace BattlefieldVoices
                 if (mission.GetMissionBehavior<HeroVoicesMissionBehavior>() == null)
                 {
                     mission.AddMissionBehavior(new HeroVoicesMissionBehavior());
+                }
+
+                if (mission.GetMissionBehavior<PeacefulChatterBehavior>() == null)
+                {
+                    mission.AddMissionBehavior(new PeacefulChatterBehavior());
                 }
 
                 if (mission.GetMissionBehavior<SpeakerLabelMissionView>() == null)

@@ -24,6 +24,8 @@
     <Compile Include="BattlefieldVoicesSettings.cs" />
     <Compile Include="VanillaVoicePatch.cs" />
     <Compile Include="MovingVoiceTracker.cs" />
+    <Compile Include="PeacefulChatterBehavior.cs" />
+    <Compile Include="AmbientConversations.cs" />
   </ItemGroup>
 
   <ItemGroup>

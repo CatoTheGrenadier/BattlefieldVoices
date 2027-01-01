@@ -21,17 +21,37 @@ namespace BattlefieldVoices
             public bool IsPriority;
         }
 
-        private const int MaxTrackedEvents = 16;
-        private const float MaxLifetimeSec = 9.0f;
+        private const int MaxTrackedEvents = 24;
+        private const float MaxLifetimeSec = 14.0f;
         private const float MinTrooperStartGapSec = 0.45f;
+        private const float MinAmbientStartGapSec = 0.18f;
         private const float PriorityDuckDurationSec = 1.2f;
+        private const float MaxAutoPreloadRadiusMeters = 150.0f;
+        private const float DistanceCullHysteresisMeters = 15.0f;
+
+        internal static float GetEffectivePreloadRadius()
+        {
+            float nearRad = BattlefieldVoicesSettings.NearPriorityRadiusMeters;
+            if (nearRad <= 0f)
+                return 0f;
+            float textRad = Math.Min(MaxAutoPreloadRadiusMeters, (float)BattlefieldVoicesSettings.FloatingVisibleRadiusMeters);
+            float baseRad = Math.Max(nearRad, textRad);
+            try
+            {
+                var s = TaleWorlds.CampaignSystem.Settlements.Settlement.CurrentSettlement;
+                if (s != null && s.IsVillage)
+                    baseRad = Math.Max(baseRad, 90.0f);
+            }
+            catch { }
+            return baseRad;
+        }
 
         private static readonly object Sync = new object();
         private static readonly List<ActiveVoice> Active = new List<ActiveVoice>(MaxTrackedEvents);
         private static float _lastTrooperStartTime = -10f;
         private static float _duckTroopersUntil = -10f;
 
-        public static void PlayAttached(Mission mission, int soundId, Agent speaker, bool isPriority = false)
+        public static void PlayAttached(Mission mission, int soundId, Agent speaker, bool isPriority = false, bool isAmbient = false)
         {
             if (mission == null || soundId < 0 || speaker == null || !speaker.IsActive())
                 return;
@@ -55,11 +75,14 @@ namespace BattlefieldVoices
                     if (now < _duckTroopersUntil)
                         return;
 
-                    // Stagger trooper starts so two voices never mash on the exact same frame
-                    if (now - _lastTrooperStartTime < MinTrooperStartGapSec)
+                    // Stagger starts gently so voices never mash on the exact same frame
+                    float minGap = isAmbient ? MinAmbientStartGapSec : MinTrooperStartGapSec;
+                    if (now - _lastTrooperStartTime < minGap)
                         return;
 
-                    int maxTroopers = BattlefieldVoicesSettings.MaxSimultaneousVoices;
+                    int maxVoices = isAmbient
+                        ? BattlefieldVoicesSettings.MaxAmbientVoices
+                        : BattlefieldVoicesSettings.MaxSimultaneousVoices;
                     int activeTroopers = 0;
                     int farthestIdx = -1;
                     float farthestDistSq = -1f;
@@ -80,20 +103,10 @@ namespace BattlefieldVoices
                         }
                     }
 
-                    if (activeTroopers >= maxTroopers)
+                    if (activeTroopers >= maxVoices)
                     {
-                        float newDistSq = pos.DistanceSquared(refPos);
-                        // Preempt farthest active trooper only if the new speaker is meaningfully closer (~4m hysteresis)
-                        float preemptThreshold = Math.Max(0f, (float)Math.Sqrt(farthestDistSq) - 4.0f);
-                        if (farthestIdx >= 0 && newDistSq < preemptThreshold * preemptThreshold)
-                        {
-                            ReleaseEntry(Active[farthestIdx]);
-                            Active.RemoveAt(farthestIdx);
-                        }
-                        else
-                        {
-                            return;
-                        }
+                        // Gate at start only — never kick an already-playing voice mid-sentence!
+                        return;
                     }
 
                     _lastTrooperStartTime = now;
@@ -151,6 +164,14 @@ namespace BattlefieldVoices
                 return;
 
             float now = mission.CurrentTime;
+            Agent main = Agent.Main;
+            bool hasMain = main != null && main.IsActive();
+            Vec3 mainPos = hasMain ? main.Position : Vec3.Zero;
+            float preloadRad = GetEffectivePreloadRadius();
+            float cullDistSq = (preloadRad > 0f)
+                ? (preloadRad + DistanceCullHysteresisMeters) * (preloadRad + DistanceCullHysteresisMeters)
+                : 0f;
+
             lock (Sync)
             {
                 for (int i = Active.Count - 1; i >= 0; i--)
@@ -162,6 +183,14 @@ namespace BattlefieldVoices
                         {
                             if (v.Speaker != null && v.Speaker.IsActive())
                             {
+                                // Real-time distance culling: drop non-priority speakers once they drift well beyond preload range
+                                if (!v.IsPriority && hasMain && cullDistSq > 0f
+                                    && v.Speaker.Position.DistanceSquared(mainPos) > cullDistSq)
+                                {
+                                    ReleaseEntry(v);
+                                    Active.RemoveAt(i);
+                                    continue;
+                                }
                                 v.Event.SetPosition(v.Speaker.GetEyeGlobalPosition());
                             }
                             continue;

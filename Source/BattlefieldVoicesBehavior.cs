@@ -104,13 +104,22 @@ namespace BattlefieldVoices
             return arr;
         }
 
+        private static string[] Grid(string prefix, int groupFrom, int groupTo, int itemFrom, int itemTo)
+        {
+            var list = new List<string>((groupTo - groupFrom + 1) * (itemTo - itemFrom + 1));
+            for (int g = groupFrom; g <= groupTo; g++)
+                for (int i = itemFrom; i <= itemTo; i++)
+                    list.Add($"{prefix}{g:00}_{i:00}");
+            return list.ToArray();
+        }
+
         private static readonly string[] AckClips = new[]
         {
             "bv_ack_command_sire_v3", "bv_ack_as_command_sire_v3", "bv_ack_by_leave_sire_v3",
             "bv_ack_heard_obeyed_sire_v3", "bv_ack_aye_sire_order_v3", "bv_ack_right_away_sire_v3",
             "bv_ack_shall_be_done_sire_v3", "bv_ack_orders_received_sire_v3",
             "bv_ack_aye_sire_v2", "bv_ack_command_sire_v2"
-        }.Concat(Range("b2_bv_ack_", 1, 10)).ToArray();
+        }.Concat(Range("b2_bv_ack_", 1, 10)).Concat(Grid("d11_ack_", 1, 5, 1, 10)).ToArray();
 
         private static readonly string[] PreBattleClips = Range("b2_bv_pre_", 1, 10);
 
@@ -211,18 +220,32 @@ namespace BattlefieldVoices
             .Concat(Range("b9_bv_sge_wall_", 1, 10))
             .Concat(Range("b9_bv_sge_push_", 1, 10))
             .Concat(Range("b21_atk_", 1, 50))
+            .Concat(Grid("d12_satk_", 1, 6, 1, 10))
+            .Concat(Grid("d2_brka_", 1, 4, 1, 10))
+            .Concat(Grid("d3_bmba_", 1, 3, 1, 10))
+            .Concat(Grid("d4_lada_", 1, 3, 1, 10))
             .ToArray();
         private static readonly string[] SiegeDefenseClips = Range("b9_bv_sge_def_", 1, 10)
             .Concat(Range("b9_bv_sge_warn_", 1, 10))
             .Concat(Range("b21_def_", 1, 50))
+            .Concat(Grid("d12_sdef_", 1, 9, 1, 10))
+            .Concat(Grid("d2_brkd_", 1, 4, 1, 10))
+            .Concat(Grid("d3_bmbd_", 1, 3, 1, 10))
+            .Concat(Grid("d4_ladd_", 1, 3, 1, 10))
+            .Concat(Grid("d5_keep_", 1, 6, 1, 10))
+            .Concat(Grid("d6_sally_", 1, 4, 1, 10))
             .ToArray();
         private static readonly string[] FallBackClips = new[] { "bv_fall_order_v2", "bv_fall_slowly_v2" }
             .Concat(Range("b2_bv_fall_", 1, 10))
             .Concat(Range("b9_bv_frm_ret_", 1, 10))
+            .Concat(Grid("d11_fbk_", 1, 3, 1, 10))
+            .Concat(Grid("d11_fbk_", 4, 4, 1, 5))
             .ToArray();
         private static readonly string[] FollowClips = new[] { "bv_follow_on_me_v3", "bv_follow_keep_close_v2" }
             .Concat(Range("b2_bv_follow_", 1, 8))
             .Concat(Range("b9_bv_frm_flw_", 1, 10))
+            .Concat(Grid("d11_flw_", 1, 3, 1, 10))
+            .Concat(Grid("d11_flw_", 4, 4, 1, 5))
             .ToArray();
         private static readonly string[] ChargeChoruses = { "bv_chorus_charge_into_them", "bv_chorus_st_george_charge", "bv_chorus_for_england" };
         private static readonly string[] HoldChoruses = { "bv_chorus_shield_wall", "bv_chorus_hold_line" };
@@ -404,6 +427,24 @@ namespace BattlefieldVoices
         private readonly LruShufflePool _callCavInfPool;
         private readonly LruShufflePool _aftermathPool;
 
+        // Wave D niche tactical, siege, heavy melee, dying & comrade-down pools (batches D1-D17)
+        private readonly LruShufflePool _antiCavPool;
+        private readonly LruShufflePool _flankedPool;
+        private readonly LruShufflePool _flankingPool;
+        private readonly LruShufflePool _underVolleyPool;
+        private readonly LruShufflePool _cmdDownPosPool;
+        private readonly LruShufflePool _cmdDownNegPool;
+        private readonly LruShufflePool _dismountPool;
+        private readonly LruShufflePool _reformPool;
+        private readonly LruShufflePool _highGroundPool;
+        private readonly LruShufflePool _riverPool;
+        private readonly LruShufflePool _heavyMeleePool;
+        private readonly LruShufflePool _dyingPool;
+        private readonly LruShufflePool _comradeDownPool;
+        private float _lastDyingShoutTime = -10f;
+        private float _lastComradeDownTime = -10f;
+        private float _lastHeroDownTime = -10f;
+
         private OrderController _subscribed;
         private float _lastOrderShoutTime = -20f;
         private float _nextWaveTime = 4.5f;
@@ -471,6 +512,21 @@ namespace BattlefieldVoices
             _callCavInfPool = new LruShufflePool(Range("b18_ci_", 1, 20), _rng, GlobalClipLastUse);
             _aftermathPool = new LruShufflePool(Range("b18_aft_", 1, 40), _rng, GlobalClipLastUse);
 
+            // Wave D pools (batches D1, D7-D11, D13, D15-D17)
+            _antiCavPool = new LruShufflePool(Grid("d1_acav_", 1, 6, 1, 10), _rng, GlobalClipLastUse);
+            _flankedPool = new LruShufflePool(Grid("d7_flkd_", 1, 4, 1, 10), _rng, GlobalClipLastUse);
+            _flankingPool = new LruShufflePool(Grid("d7_flkg_", 1, 4, 1, 10), _rng, GlobalClipLastUse);
+            _underVolleyPool = new LruShufflePool(Grid("d8_uvol_", 1, 5, 1, 10), _rng, GlobalClipLastUse);
+            _cmdDownPosPool = new LruShufflePool(Grid("d9_cmdp_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
+            _cmdDownNegPool = new LruShufflePool(Grid("d9_cmdn_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
+            _dismountPool = new LruShufflePool(Grid("d10_dism_", 1, 4, 1, 10), _rng, GlobalClipLastUse);
+            _reformPool = new LruShufflePool(Grid("d11_ref_", 1, 4, 1, 10), _rng, GlobalClipLastUse);
+            _highGroundPool = new LruShufflePool(Grid("d13_hg_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
+            _riverPool = new LruShufflePool(Grid("d13_riv_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
+            _heavyMeleePool = new LruShufflePool(Grid("d15_hvy_", 1, 10, 1, 10), _rng, GlobalClipLastUse);
+            _dyingPool = new LruShufflePool(Grid("d16_die_", 1, 6, 1, 10), _rng, GlobalClipLastUse);
+            _comradeDownPool = new LruShufflePool(Grid("d17_down_", 1, 5, 1, 10), _rng, GlobalClipLastUse);
+
             // Batch C1-C3: Great Houses (Clan) pools (linear O(N) scaling)
             var nevillePos = new LruShufflePool(
                 Range("c1_neville_pos_01_", 1, 10)
@@ -505,60 +561,84 @@ namespace BattlefieldVoices
                 .Concat(Range("c1_clifford_pos_02_", 1, 10)).ToArray(), _rng, GlobalClipLastUse);
             _antiClanPools["clan_clifford"] = new LruShufflePool(
                 Range("c1_anti_clifford_01_", 1, 10)
-                .Concat(Range("c1_anti_clifford_02_", 1, 5)).ToArray(), _rng, GlobalClipLastUse);
+                .Concat(Range("c1_anti_clifford_02_", 1, 5))
+                .Concat(Grid("d14_clan_", 12, 12, 6, 10)).ToArray(), _rng, GlobalClipLastUse);
 
             _clanPosPools["clan_beaufort"] = new LruShufflePool(
                 Range("c2_beaufort_pos_01_", 1, 10)
                 .Concat(Range("c2_beaufort_pos_02_", 1, 10)).ToArray(), _rng, GlobalClipLastUse);
             _antiClanPools["clan_beaufort"] = new LruShufflePool(
                 Range("c2_anti_beaufort_01_", 1, 10)
-                .Concat(Range("c2_anti_beaufort_02_", 1, 5)).ToArray(), _rng, GlobalClipLastUse);
+                .Concat(Range("c2_anti_beaufort_02_", 1, 5))
+                .Concat(Grid("d14_clan_", 13, 13, 1, 5)).ToArray(), _rng, GlobalClipLastUse);
 
             _clanPosPools["clan_tudor"] = new LruShufflePool(
                 Range("c2_tudor_pos_01_", 1, 10)
                 .Concat(Range("c2_tudor_pos_02_", 1, 10)).ToArray(), _rng, GlobalClipLastUse);
             _antiClanPools["clan_tudor"] = new LruShufflePool(
                 Range("c2_anti_tudor_01_", 1, 10)
-                .Concat(Range("c2_anti_tudor_02_", 1, 5)).ToArray(), _rng, GlobalClipLastUse);
+                .Concat(Range("c2_anti_tudor_02_", 1, 5))
+                .Concat(Grid("d14_clan_", 13, 13, 6, 10)).ToArray(), _rng, GlobalClipLastUse);
 
             _clanPosPools["clan_howard"] = new LruShufflePool(
                 Range("c2_howard_pos_01_", 1, 10)
-                .Concat(Range("c2_howard_pos_02_", 1, 10)).ToArray(), _rng, GlobalClipLastUse);
-            _antiClanPools["clan_howard"] = new LruShufflePool(Range("c2_anti_howard_01_", 1, 10), _rng, GlobalClipLastUse);
+                .Concat(Range("c2_howard_pos_02_", 1, 10))
+                .Concat(Grid("d14_clan_", 6, 6, 1, 10)).ToArray(), _rng, GlobalClipLastUse);
+            _antiClanPools["clan_howard"] = new LruShufflePool(
+                Range("c2_anti_howard_01_", 1, 10)
+                .Concat(Grid("d14_clan_", 7, 7, 1, 10))
+                .Concat(Grid("d14_clan_", 11, 11, 1, 5)).ToArray(), _rng, GlobalClipLastUse);
 
             _clanPosPools["clan_woodville"] = new LruShufflePool(
                 Range("c2_woodville_pos_01_", 1, 10)
                 .Concat(Range("c2_woodville_pos_02_", 1, 5)).ToArray(), _rng, GlobalClipLastUse);
             _antiClanPools["clan_woodville"] = new LruShufflePool(
                 Range("c2_anti_woodville_01_", 1, 10)
-                .Concat(Range("c2_anti_woodville_02_", 1, 5)).ToArray(), _rng, GlobalClipLastUse);
+                .Concat(Range("c2_anti_woodville_02_", 1, 5))
+                .Concat(Grid("d14_clan_", 14, 14, 1, 5)).ToArray(), _rng, GlobalClipLastUse);
 
-            _clanPosPools["clan_de_vere"] = new LruShufflePool(Range("c2_de_vere_pos_01_", 1, 10), _rng, GlobalClipLastUse);
+            _clanPosPools["clan_de_vere"] = new LruShufflePool(
+                Range("c2_de_vere_pos_01_", 1, 10)
+                .Concat(Grid("d14_clan_", 1, 1, 1, 10)).ToArray(), _rng, GlobalClipLastUse);
+            _antiClanPools["clan_de_vere"] = new LruShufflePool(
+                Grid("d14_clan_", 2, 3, 1, 10), _rng, GlobalClipLastUse);
 
             _clanPosPools["clan_stewart"] = new LruShufflePool(
                 Range("c3_stewart_pos_01_", 1, 10)
                 .Concat(Range("c3_stewart_pos_02_", 1, 10)).ToArray(), _rng, GlobalClipLastUse);
             _antiClanPools["clan_stewart"] = new LruShufflePool(
                 Range("c3_anti_stewart_01_", 1, 10)
-                .Concat(Range("c3_anti_stewart_02_", 1, 5)).ToArray(), _rng, GlobalClipLastUse);
+                .Concat(Range("c3_anti_stewart_02_", 1, 5))
+                .Concat(Grid("d14_clan_", 14, 14, 6, 10)).ToArray(), _rng, GlobalClipLastUse);
 
             var douglasPos = new LruShufflePool(
                 Range("c3_douglas_pos_01_", 1, 10)
                 .Concat(Range("c3_douglas_pos_02_", 1, 10)).ToArray(), _rng, GlobalClipLastUse);
-            var douglasAnti = new LruShufflePool(Range("c3_anti_douglas_01_", 1, 10), _rng, GlobalClipLastUse);
+            var douglasAnti = new LruShufflePool(
+                Range("c3_anti_douglas_01_", 1, 10)
+                .Concat(Grid("d14_clan_", 10, 10, 1, 10))
+                .Concat(Grid("d14_clan_", 12, 12, 1, 5)).ToArray(), _rng, GlobalClipLastUse);
             foreach (var cid in new[] { "clan_douglas_angus", "clan_douglas_lochleven" })
             {
                 _clanPosPools[cid] = douglasPos;
                 _antiClanPools[cid] = douglasAnti;
             }
 
-            _clanPosPools["clan_campbell"] = new LruShufflePool(Range("c3_campbell_pos_01_", 1, 10), _rng, GlobalClipLastUse);
-            _antiClanPools["clan_campbell"] = new LruShufflePool(Range("c3_campbell_pos_02_anti_", 1, 10), _rng, GlobalClipLastUse);
+            _clanPosPools["clan_campbell"] = new LruShufflePool(
+                Range("c3_campbell_pos_01_", 1, 10)
+                .Concat(Grid("d14_clan_", 4, 4, 1, 10)).ToArray(), _rng, GlobalClipLastUse);
+            _antiClanPools["clan_campbell"] = new LruShufflePool(
+                Range("c3_campbell_pos_02_anti_", 1, 10)
+                .Concat(Grid("d14_clan_", 5, 5, 1, 10)).ToArray(), _rng, GlobalClipLastUse);
 
             var macPos = new LruShufflePool(
                 Range("c3_macdonald_pos_01_", 1, 10)
-                .Concat(Range("c3_macdonald_pos_02_", 1, 5)).ToArray(), _rng, GlobalClipLastUse);
-            var macAnti = new LruShufflePool(Range("c3_anti_macdonald_01_", 1, 10), _rng, GlobalClipLastUse);
+                .Concat(Range("c3_macdonald_pos_02_", 1, 5))
+                .Concat(Grid("d14_clan_", 8, 8, 1, 10)).ToArray(), _rng, GlobalClipLastUse);
+            var macAnti = new LruShufflePool(
+                Range("c3_anti_macdonald_01_", 1, 10)
+                .Concat(Grid("d14_clan_", 9, 9, 1, 10))
+                .Concat(Grid("d14_clan_", 11, 11, 6, 10)).ToArray(), _rng, GlobalClipLastUse);
             foreach (var cid in new[] { "clan_macdonald_isles", "clan_macdonald_sleat", "clan_clanranald", "clan_keppoch" })
             {
                 _clanPosPools[cid] = macPos;
@@ -694,9 +774,30 @@ namespace BattlefieldVoices
             if (speaker == null)
                 return null;
 
-            // 1. Wounded soldier (< 35% HP) — always relevant during combat
-            if (speaker.HealthLimit > 0f && (speaker.Health / speaker.HealthLimit) <= 0.35f && _rng.NextDouble() < 0.45)
-                return _woundedPool.Next(ref _globalPlayCounter, waveUsed);
+            // 1. Wounded soldier — critical (<15%) heavily boosted, wounded (<=35%) normal priority
+            if (speaker.HealthLimit > 0f)
+            {
+                float hpRatio = speaker.Health / speaker.HealthLimit;
+                if (hpRatio <= 0.15f && _rng.NextDouble() < 0.85)
+                    return _woundedPool.Next(ref _globalPlayCounter, waveUsed);
+                if (hpRatio <= 0.35f && _rng.NextDouble() < 0.45)
+                    return _woundedPool.Next(ref _globalPlayCounter, waveUsed);
+            }
+
+            // 1b. Heavy melee visceral screams during drastic combat
+            if (drastic && _rng.NextDouble() < 0.35)
+                return _heavyMeleePool.Next(ref _globalPlayCounter, waveUsed);
+
+            // 1c. Tactical flavor: flanked / flanking / under volley / terrain
+            if (!Mission.IsSiegeBattle && _rng.NextDouble() < 0.14)
+            {
+                double tr = _rng.NextDouble();
+                if (tr < 0.25) return _flankedPool.Next(ref _globalPlayCounter, waveUsed);
+                if (tr < 0.50) return _flankingPool.Next(ref _globalPlayCounter, waveUsed);
+                if (tr < 0.72) return _underVolleyPool.Next(ref _globalPlayCounter, waveUsed);
+                if (tr < 0.86) return _highGroundPool.Next(ref _globalPlayCounter, waveUsed);
+                return _riverPool.Next(ref _globalPlayCounter, waveUsed);
+            }
 
             // 2. Heavily outnumbered / desperate last stand — always relevant
             if (IsTeamOutnumbered(speaker.Team) && _rng.NextDouble() < (drastic ? 0.40 : 0.25))
@@ -709,14 +810,18 @@ namespace BattlefieldVoices
                 if (wx != null) return wx;
             }
 
-            // 4. Cross-unit tactical calls — always relevant
+            // 4. Cross-unit tactical calls — always relevant (skip cavalry calls in sieges)
             if (_rng.NextDouble() < (drastic ? 0.22 : 0.16))
             {
                 if (speaker.HasMount)
-                    return _callCavInfPool.Next(ref _globalPlayCounter, waveUsed);
-                if (speaker.Character != null && speaker.Character.IsRanged)
+                {
+                    if (!Mission.IsSiegeBattle)
+                        return _callCavInfPool.Next(ref _globalPlayCounter, waveUsed);
+                }
+                else if (speaker.Character != null && speaker.Character.IsRanged)
                     return _callArcInfPool.Next(ref _globalPlayCounter, waveUsed);
-                return _callInfArcPool.Next(ref _globalPlayCounter, waveUsed);
+                else
+                    return _callInfArcPool.Next(ref _globalPlayCounter, waveUsed);
             }
 
             // 5. Troop Rank: T1-T2 nervous levies vs T5-T6 disciplined elites (higher weight before heavy melee)
@@ -961,9 +1066,13 @@ namespace BattlefieldVoices
                 else if (wr < 0.70) clip = TryPickFactionClip(main, false, null);
                 if (clip == null) clip = _vicPool.Next(ref _globalPlayCounter, null);
             }
-            else if (Mission.IsSiegeBattle && _rng.NextDouble() < 0.45)
+            else if (Mission.IsSiegeBattle)
             {
-                clip = PickSiegeClip(main, null);
+                if (_rng.NextDouble() < 0.80)
+                    clip = PickSiegeClip(main, null);
+                else
+                    clip = TryPickFactionClip(main, wantNegative: _rng.NextDouble() < (drastic ? 0.65 : 0.45), null)
+                        ?? PickSiegeClip(main, null);
             }
             else if (!drastic && _rng.NextDouble() < 0.22)
             {
@@ -977,7 +1086,9 @@ namespace BattlefieldVoices
 
             if (clip == null)
             {
-                if (main.HasMount)
+                if (Mission.IsSiegeBattle && !won)
+                    clip = PickSiegeClip(main, null);
+                else if (main.HasMount)
                     clip = (_rng.NextDouble() < 0.65 ? _cavPool : _stdPool).Next(ref _globalPlayCounter, null);
                 else
                     clip = (_rng.NextDouble() < 0.45 ? _chgPool : (_rng.NextDouble() < 0.65 ? _cryPool : _stdPool)).Next(ref _globalPlayCounter, null);
@@ -1005,6 +1116,49 @@ namespace BattlefieldVoices
                         _recentCasualties.RemoveAt(0);
                     if (_recentCasualties.Count >= 4)
                         _drasticCombatUntil = now + 7.0f;
+
+                    // 1. Hero/Commander down reaction (highest drama!)
+                    bool isHeroDown = affectedAgent.Character is TaleWorlds.CampaignSystem.CharacterObject aco && aco.HeroObject != null;
+                    if (isHeroDown && now - _lastHeroDownTime >= 6.0f && affectedAgent.Team != null)
+                    {
+                        _lastHeroDownTime = now;
+                        Agent friend = FindNearbyAgent(affectedAgent, friendly: true, maxDist: 28f);
+                        Agent enemy = FindNearbyAgent(affectedAgent, friendly: false, maxDist: 28f);
+                        if (friend != null)
+                            Schedule(0.25f, _cmdDownPosPool.Next(ref _globalPlayCounter, null), friend);
+                        if (enemy != null)
+                            Schedule(0.55f, _cmdDownNegPool.Next(ref _globalPlayCounter, null), enemy);
+                    }
+                    else
+                    {
+                        // 2. Dying soldier's own last breath/words (throttled)
+                        if (!affectedAgent.IsMainAgent && now - _lastDyingShoutTime >= 4.5f)
+                        {
+                            double dieChance = Math.Min(0.85, 0.22 * BattlefieldVoicesSettings.ModFrequencyScale);
+                            if (_rng.NextDouble() < dieChance)
+                            {
+                                _lastDyingShoutTime = now;
+                                PlayStem(_dyingPool.Next(ref _globalPlayCounter, null), affectedAgent);
+                            }
+                        }
+
+                        // 3. Nearby comrade witnessing the fall (throttled)
+                        if (now - _lastComradeDownTime >= 7.0f && affectedAgent.Team != null)
+                        {
+                            double downChance = Math.Min(0.85, 0.20 * BattlefieldVoicesSettings.ModFrequencyScale);
+                            if (_rng.NextDouble() < downChance)
+                            {
+                                Agent witness = FindNearbyAgent(affectedAgent, friendly: true, maxDist: 12f);
+                                if (witness != null && !witness.IsMainAgent
+                                    && !HeroVoicePlayer.IsEllieAgent(witness) && !HeroVoicePlayer.IsElizabethAgent(witness))
+                                {
+                                    _lastComradeDownTime = now;
+                                    _lastSpokenByAgent[witness.Index] = now;
+                                    Schedule(0.35f, _comradeDownPool.Next(ref _globalPlayCounter, null), witness);
+                                }
+                            }
+                        }
+                    }
                 }
 
                 if (affectorAgent == null || affectedAgent == null || !affectedAgent.IsHuman)
@@ -1064,9 +1218,11 @@ namespace BattlefieldVoices
                 {
                     clip = _vicPool.Next(ref _globalPlayCounter, null);
                 }
-                else if (Mission.IsSiegeBattle && _rng.NextDouble() < 0.45)
+                else if (Mission.IsSiegeBattle)
                 {
-                    clip = PickSiegeClip(a, null);
+                    clip = _rng.NextDouble() < 0.80
+                        ? PickSiegeClip(a, null)
+                        : _cryPool.Next(ref _globalPlayCounter, null);
                 }
                 else if (a.HasMount)
                 {
@@ -1155,9 +1311,17 @@ namespace BattlefieldVoices
                             if (clip == null) clip = (_rng.NextDouble() < 0.55 ? _prePool : _stdPool).Next(ref _globalPlayCounter, _waveUsedClips);
                         }
                     }
-                    else if (Mission.IsSiegeBattle && _rng.NextDouble() < 0.45)
+                    else if (Mission.IsSiegeBattle)
                     {
-                        clip = PickSiegeClip(speaker, _waveUsedClips);
+                        double sr = _rng.NextDouble();
+                        if (sr < 0.75)
+                            clip = PickSiegeClip(speaker, _waveUsedClips);
+                        else if (sr < 0.90)
+                            clip = TryPickFactionClip(speaker, wantNegative: _rng.NextDouble() < (drastic ? 0.72 : 0.55), _waveUsedClips);
+                        else
+                            clip = TryPickContextClip(speaker, drastic, _waveUsedClips);
+                        if (clip == null)
+                            clip = PickSiegeClip(speaker, _waveUsedClips);
                     }
                     else
                     {
@@ -1170,7 +1334,11 @@ namespace BattlefieldVoices
 
                     if (clip == null)
                     {
-                        if (isMounted)
+                        if (Mission.IsSiegeBattle)
+                        {
+                            clip = (_rng.NextDouble() < 0.75 ? PickSiegeClip(speaker, _waveUsedClips) : _cryPool.Next(ref _globalPlayCounter, _waveUsedClips));
+                        }
+                        else if (isMounted)
                         {
                             double r = _rng.NextDouble();
                             clip = (r < 0.45 ? _cavPool : (r < 0.80 ? _cryPool : _stdPool)).Next(ref _globalPlayCounter, _waveUsedClips);
@@ -1340,13 +1508,19 @@ namespace BattlefieldVoices
                     if (speakers.Count == 0)
                         continue;
 
-                    bool isCav = speakers[0].HasMount;
+                    bool isCav = !Mission.IsSiegeBattle && speakers[0].HasMount;
+                    bool isSiege = Mission.IsSiegeBattle;
 
                     switch (orderType)
                     {
                         case OrderType.Charge:
                         case OrderType.ChargeWithTarget:
-                            if (isCav)
+                            if (isSiege)
+                            {
+                                Schedule(0.15f, _ackPool.Next(ref _globalPlayCounter, null), speakers[0]);
+                                if (speakers.Count > 1) Schedule(0.75f, PickSiegeClip(speakers[1], null), speakers[1]);
+                            }
+                            else if (isCav)
                             {
                                 Schedule(0.15f, _cavPool.Next(ref _globalPlayCounter, null), speakers[0]);
                                 if (speakers.Count > 1) Schedule(0.95f, "bv_chorus_cavalry_roar", speakers[1]);
@@ -1360,13 +1534,13 @@ namespace BattlefieldVoices
 
                         case OrderType.Advance:
                             Schedule(0.15f, _ackPool.Next(ref _globalPlayCounter, null), speakers[0]);
-                            if (speakers.Count > 1) Schedule(0.75f, _advPool.Next(ref _globalPlayCounter, null), speakers[1]);
+                            if (speakers.Count > 1) Schedule(0.75f, isSiege ? PickSiegeClip(speakers[1], null) : _advPool.Next(ref _globalPlayCounter, null), speakers[1]);
                             break;
 
                         case OrderType.StandYourGround:
                         case OrderType.ArrangementCloseOrder:
-                            Schedule(0.15f, _holdPool.Next(ref _globalPlayCounter, null), speakers[0]);
-                            if (speakers.Count > 1) Schedule(0.85f, _holdChorusPool.Next(ref _globalPlayCounter, null), speakers[1]);
+                            Schedule(0.15f, isSiege ? PickSiegeClip(speakers[0], null) : _holdPool.Next(ref _globalPlayCounter, null), speakers[0]);
+                            if (speakers.Count > 1) Schedule(0.85f, isSiege ? PickSiegeClip(speakers[1], null) : _holdChorusPool.Next(ref _globalPlayCounter, null), speakers[1]);
                             break;
 
                         case OrderType.FireAtWill:
@@ -1375,13 +1549,13 @@ namespace BattlefieldVoices
                             break;
 
                         case OrderType.ArrangementLine:
-                            Schedule(0.15f, "bv_form_line_v2", speakers[0]);
+                            Schedule(0.15f, _rng.NextDouble() < 0.50 ? _reformPool.Next(ref _globalPlayCounter, null) : "bv_form_line_v2", speakers[0]);
                             break;
                         case OrderType.ArrangementSchiltron:
-                            Schedule(0.15f, "bv_form_square_v2", speakers[0]);
+                            Schedule(0.15f, !isSiege && _rng.NextDouble() < 0.60 ? _antiCavPool.Next(ref _globalPlayCounter, null) : "bv_form_square_v2", speakers[0]);
                             break;
                         case OrderType.ArrangementCircular:
-                            Schedule(0.15f, "bv_form_circle_v2", speakers[0]);
+                            Schedule(0.15f, !isSiege && _rng.NextDouble() < 0.45 ? _antiCavPool.Next(ref _globalPlayCounter, null) : "bv_form_circle_v2", speakers[0]);
                             break;
                         case OrderType.ArrangementVee:
                             Schedule(0.15f, "bv_form_wedge_v3", speakers[0]);
@@ -1390,7 +1564,11 @@ namespace BattlefieldVoices
                             Schedule(0.15f, "bv_form_column_v2", speakers[0]);
                             break;
                         case OrderType.ArrangementLoose:
-                            Schedule(0.15f, "bv_form_loose_v5", speakers[0]);
+                            Schedule(0.15f, _rng.NextDouble() < 0.45 ? _underVolleyPool.Next(ref _globalPlayCounter, null) : "bv_form_loose_v5", speakers[0]);
+                            break;
+                        case OrderType.Mount:
+                        case OrderType.Dismount:
+                            Schedule(0.15f, _dismountPool.Next(ref _globalPlayCounter, null), speakers[0]);
                             break;
 
                         case OrderType.FallBack:
@@ -1413,6 +1591,33 @@ namespace BattlefieldVoices
             catch
             {
             }
+        }
+
+        private Agent FindNearbyAgent(Agent origin, bool friendly, float maxDist)
+        {
+            if (origin == null || origin.Team == null || Mission?.Agents == null)
+                return null;
+            float maxDistSq = maxDist * maxDist;
+            Vec3 pos = origin.Position;
+            Agent best = null;
+            float bestDistSq = maxDistSq;
+            var agents = Mission.Agents;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                Agent a = agents[i];
+                if (a == null || a == origin || !a.IsActive() || !a.IsHuman || a.Team == null)
+                    continue;
+                bool isFriend = a.Team == origin.Team || a.Team.IsFriendOf(origin.Team);
+                if (isFriend != friendly)
+                    continue;
+                float dSq = a.Position.DistanceSquared(pos);
+                if (dSq < bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    best = a;
+                }
+            }
+            return best;
         }
 
         private Agent FindAnyFriendly(Team team)
@@ -1471,8 +1676,10 @@ namespace BattlefieldVoices
                     Vec3 pos = speaker.GetEyeGlobalPosition();
                     Agent main = Agent.Main;
                     float nearRad = BattlefieldVoicesSettings.NearPriorityRadiusMeters;
-                    bool isNear = speaker.IsMainAgent || (nearRad > 0f && (main == null || !main.IsActive() || pos.DistanceSquared(main.Position) <= nearRad * nearRad));
-                    if (isNear)
+                    float preloadRad = MovingVoiceTracker.GetEffectivePreloadRadius();
+                    bool shouldPlayAudio = speaker.IsMainAgent
+                        || (preloadRad > 0f && (main == null || !main.IsActive() || pos.DistanceSquared(main.Position) <= preloadRad * preloadRad));
+                    if (shouldPlayAudio)
                     {
                         MovingVoiceTracker.PlayAttached(Mission, soundId, speaker, isPriority: speaker.IsMainAgent);
                     }

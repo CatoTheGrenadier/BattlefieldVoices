@@ -125,6 +125,114 @@ namespace BattlefieldVoices
         [SettingPropertyGroup("Audio", GroupOrder = 1)]
         public int MaxSimultaneousTrooperVoices { get; set; } = 3;
 
+        // ---- Ambient Voices (Peaceful / Stealth / Arena) ----
+        [SettingPropertyBool(
+            "Enable Ambient Voices",
+            Order = 0,
+            RequireRestart = false,
+            HintText = "Enable ambient small talk, guards, market hawkers, tavern maids, arena crowds, stealth & prison voices.")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public bool EnableAmbientVoices { get; set; } = true;
+
+        [SettingPropertyInteger(
+            "Max Simultaneous Ambient Voices",
+            1,
+            16,
+            "0",
+            Order = 1,
+            RequireRestart = false,
+            HintText = "Maximum number of NPCs allowed to speak at the same time in towns, villages, taverns, arenas, etc. (default 8).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int MaxSimultaneousAmbientVoices { get; set; } = 3;
+
+        [SettingPropertyInteger(
+            "Ambient Pickup Radius (m)",
+            10,
+            150,
+            "0'm'",
+            Order = 2,
+            RequireRestart = false,
+            HintText = "Maximum distance from you where NPCs can start ambient talking in open scenes (default 60m).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int AmbientPickupRadius { get; set; } = 32;
+
+        [SettingPropertyInteger(
+            "Town / Market Density (%)",
+            0,
+            1000,
+            "0'%'",
+            Order = 3,
+            RequireRestart = false,
+            HintText = "Conversation density in town streets, markets, gates, docks, and alleys (0 = silent, 300% = default lively).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int TownMarketDensityPercent { get; set; } = 100;
+
+        [SettingPropertyInteger(
+            "Village Density (%)",
+            0,
+            1000,
+            "0'%'",
+            Order = 4,
+            RequireRestart = false,
+            HintText = "Conversation density in villages (0 = silent, 250% = default).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int VillageDensityPercent { get; set; } = 100;
+
+        [SettingPropertyInteger(
+            "Tavern Density (%)",
+            0,
+            1000,
+            "0'%'",
+            Order = 5,
+            RequireRestart = false,
+            HintText = "Conversation density in taverns including tavern maids & flirting (0 = silent, 200% = default).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int TavernDensityPercent { get; set; } = 100;
+
+        [SettingPropertyInteger(
+            "Lord's Hall Density (%)",
+            0,
+            1000,
+            "0'%'",
+            Order = 6,
+            RequireRestart = false,
+            HintText = "Conversation density in lord's halls and keeps (0 = silent, 150% = default).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int LordsHallDensityPercent { get; set; } = 100;
+
+        [SettingPropertyInteger(
+            "Arena / Tournament Density (%)",
+            0,
+            1000,
+            "0'%'",
+            Order = 7,
+            RequireRestart = false,
+            HintText = "Crowd & fighter chatter density in arenas and tournaments (0 = silent, 350% = default).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int ArenaDensityPercent { get; set; } = 150;
+
+        [SettingPropertyInteger(
+            "Prison / Dungeon Density (%)",
+            0,
+            1000,
+            "0'%'",
+            Order = 8,
+            RequireRestart = false,
+            HintText = "Guard & prisoner voice density in dungeons and prison breaks (0 = silent, 120% = default).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int PrisonDensityPercent { get; set; } = 100;
+
+        [SettingPropertyInteger(
+            "Stealth / Hideout Density (%)",
+            0,
+            1000,
+            "0'%'",
+            Order = 9,
+            RequireRestart = false,
+            HintText = "Guard & bandit voice density during town stealth and hideout raids (0 = silent, 100% = default).")]
+        [SettingPropertyGroup("Ambient Voices", GroupOrder = 2)]
+        public int StealthHideoutDensityPercent { get; set; } = 100;
+
         internal static bool ConsoleLogsEnabled => SafeGet(() => Instance?.ShowConsoleLogs ?? true);
         internal static bool SoldierFloatingEnabled => SafeGet(() => Instance?.ShowSoldierFloatingText ?? true);
         internal static bool EllieFloatingEnabled => SafeGet(() => Instance?.ShowEllieFloatingText ?? true);
@@ -137,6 +245,17 @@ namespace BattlefieldVoices
         internal static float ModFrequencyScale => SafeGetInt(() => Instance?.ModVoiceFrequencyPercent ?? 100, 100, 10, 1000) / 100f;
         internal static float NearPriorityRadiusMeters => SafeGetInt(() => Instance?.NearPlayerPriorityRadius ?? 60, 60, 0, 500);
         internal static int MaxSimultaneousVoices => SafeGetInt(() => Instance?.MaxSimultaneousTrooperVoices ?? 3, 3, 1, 8);
+
+        internal static bool AmbientEnabled => SafeGet(() => Instance?.EnableAmbientVoices ?? true);
+        internal static int MaxAmbientVoices => SafeGetInt(() => Instance?.MaxSimultaneousAmbientVoices ?? 3, 3, 1, 16);
+        internal static float AmbientRadiusMeters => SafeGetInt(() => Instance?.AmbientPickupRadius ?? 32, 32, 10, 150);
+        internal static float TownDensityScale => SafeGetInt(() => Instance?.TownMarketDensityPercent ?? 100, 100, 0, 1000) / 100f;
+        internal static float VillageDensityScale => SafeGetInt(() => Instance?.VillageDensityPercent ?? 100, 100, 0, 1000) / 100f;
+        internal static float TavernDensityScale => SafeGetInt(() => Instance?.TavernDensityPercent ?? 100, 100, 0, 1000) / 100f;
+        internal static float HallDensityScale => SafeGetInt(() => Instance?.LordsHallDensityPercent ?? 100, 100, 0, 1000) / 100f;
+        internal static float ArenaDensityScale => SafeGetInt(() => Instance?.ArenaDensityPercent ?? 150, 150, 0, 1000) / 100f;
+        internal static float PrisonDensityScale => SafeGetInt(() => Instance?.PrisonDensityPercent ?? 100, 100, 0, 1000) / 100f;
+        internal static float StealthDensityScale => SafeGetInt(() => Instance?.StealthHideoutDensityPercent ?? 100, 100, 0, 1000) / 100f;
 
         private static bool SafeGet(System.Func<bool> getter)
         {

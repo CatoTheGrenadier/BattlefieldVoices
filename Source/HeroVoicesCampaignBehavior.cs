@@ -81,6 +81,24 @@ namespace BattlefieldVoices
         private DateTime _lastKeepGreetUtc = DateTime.MinValue;
         private DateTime _lastGiftUtc = DateTime.MinValue;
         private DateTime _lastLevelUpUtc = DateTime.MinValue;
+        private bool _ellieVoicesOwnedByStandaloneMod;
+
+        private static bool IsEllieVoiceBehaviorLoaded()
+        {
+            try
+            {
+                var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+                for (int i = 0; i < assemblies.Length; i++)
+                {
+                    if (assemblies[i].GetType("EllieWilliams.EllieConversationVoiceBehavior", false) != null)
+                        return true;
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
 
         public override void RegisterEvents()
         {
@@ -107,6 +125,7 @@ namespace BattlefieldVoices
         {
             try
             {
+                _ellieVoicesOwnedByStandaloneMod = IsEllieVoiceBehaviorLoaded();
                 UnsubscribeConversationManager();
                 ConversationManager cm = Campaign.Current?.ConversationManager;
                 if (cm != null)
@@ -146,7 +165,7 @@ namespace BattlefieldVoices
                 Hero hero = Campaign.Current?.ConversationManager?.OneToOneConversationHero;
                 _convStartUtc = DateTime.UtcNow;
 
-                if (HeroVoicePlayer.IsEllie(hero))
+                if (!_ellieVoicesOwnedByStandaloneMod && HeroVoicePlayer.IsEllie(hero))
                 {
                     _activeHeroKind = ActiveHeroKind.Ellie;
                     HeroVoicePlayer.Play2D(PickRandom(EllieGreetings));
@@ -316,7 +335,7 @@ namespace BattlefieldVoices
                     _lastGiftUtc = DateTime.UtcNow;
                     HeroVoicePlayer.Play2D("eliz_gift_spoil");
                 }
-                else if (HeroVoicePlayer.IsEllie(target))
+                else if (!_ellieVoicesOwnedByStandaloneMod && HeroVoicePlayer.IsEllie(target))
                 {
                     _lastGiftUtc = DateTime.UtcNow;
                     HeroVoicePlayer.Play2D("ellie_gift_thanks");
@@ -334,7 +353,7 @@ namespace BattlefieldVoices
                 if ((DateTime.UtcNow - _lastLevelUpUtc).TotalSeconds < 6.0)
                     return;
 
-                if (HeroVoicePlayer.IsEllie(hero))
+                if (!_ellieVoicesOwnedByStandaloneMod && HeroVoicePlayer.IsEllie(hero))
                 {
                     _lastLevelUpUtc = DateTime.UtcNow;
                     HeroVoicePlayer.Play2D("ellie_levelup_sharper");

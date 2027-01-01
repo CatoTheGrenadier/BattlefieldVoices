@@ -23,13 +23,13 @@ namespace BattlefieldVoices
             return arr;
         }
 
-        private static readonly string[] EllieKeepGreets = AppendRange(new[]
+        private static readonly string[] EllieKeepGreets =
         {
             "ellie_greet_walkup", "ellie_greet_plan",
             "ellie_peace_01", "ellie_peace_02", "ellie_peace_03", "ellie_peace_04", "ellie_peace_05",
             "ellie_peace_06", "ellie_peace_07", "ellie_peace_08", "ellie_peace_09", "ellie_peace_10",
             "ellie_peace_11", "ellie_peace_12", "ellie_peace_13", "ellie_peace_14", "ellie_peace_15"
-        }, "b26_el_", 1, 25);
+        };
 
         private static string[] AppendRange(string[] baseArr, string prefix, int from, int to)
         {
@@ -50,12 +50,12 @@ namespace BattlefieldVoices
             "ellie_vic_01", "ellie_vic_02", "ellie_vic_03", "ellie_vic_04", "ellie_vic_05", "ellie_vic_06"
         };
 
-        private static readonly string[] ElizKeepGreets = AppendRange(new[]
+        private static readonly string[] ElizKeepGreets =
         {
             "eliz_keep_warm", "eliz_keep_counting",
             "eliz_keep_01", "eliz_keep_02", "eliz_keep_03", "eliz_keep_04", "eliz_keep_05", "eliz_keep_06",
             "eliz_keep_07", "eliz_keep_08", "eliz_keep_09", "eliz_keep_10", "eliz_keep_11", "eliz_keep_12"
-        }, "b27_ez_", 1, 25);
+        };
         private static readonly string[] ElizBattleStart = { "eliz_battle_stay_close", "eliz_battle_01", "eliz_battle_04" };
         private static readonly string[] ElizOrders = { "eliz_order_at_once", "eliz_order_hold_fast", "eliz_battle_white_rose", "eliz_battle_02", "eliz_battle_06" };
         private static readonly string[] ElizPlayerHurt = { "eliz_warn_hurt", "eliz_warn_guard", "eliz_battle_03", "eliz_battle_05" };
@@ -72,13 +72,13 @@ namespace BattlefieldVoices
             "ellie_battle_07", "ellie_battle_09", "ellie_battle_10",
             "ellie_kill_got_one", "ellie_kill_between_eyes", "ellie_kill_one_less",
             "ellie_warn_okay", "ellie_warn_flank"
-        }, "b26_el_", 26, 50);
+        }, "b26_el_", 1, 50);
         private static readonly string[] ElizCombatChatter = AppendRange(new[]
         {
             "eliz_battle_01", "eliz_battle_02", "eliz_battle_03", "eliz_battle_04",
             "eliz_battle_05", "eliz_battle_06", "eliz_battle_white_rose",
             "eliz_battle_stay_close", "eliz_warn_guard"
-        }, "b27_ez_", 26, 50);
+        }, "b27_ez_", 1, 50);
 
         private OrderController _subscribedOrderController;
         private float _lastProximityCheck = 0f;
