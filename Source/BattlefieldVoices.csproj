@@ -21,6 +21,7 @@
     <Compile Include="VoiceSubtitles.cs" />
     <Compile Include="SpeakerLabelTracker.cs" />
     <Compile Include="SpeakerLabelMissionView.cs" />
+    <Compile Include="VoiceWheelView.cs" />
     <Compile Include="BattlefieldVoicesSettings.cs" />
     <Compile Include="VanillaVoicePatch.cs" />
     <Compile Include="MovingVoiceTracker.cs" />

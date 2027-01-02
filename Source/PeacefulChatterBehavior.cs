@@ -173,6 +173,7 @@ namespace BattlefieldVoices
         private bool _entryLogged;
         private int _playLogs;
         private float _nextChatterTime = 3.0f;
+        private float _lastPlayerAmbientShoutTime = -10f;
 
         public override MissionBehaviorType BehaviorType => MissionBehaviorType.Other;
 
@@ -208,9 +209,6 @@ namespace BattlefieldVoices
                 if (!BattlefieldVoicesSettings.AmbientEnabled)
                     return;
 
-                if (now < _nextChatterTime)
-                    return;
-
                 string locId = CampaignMission.Current?.Location?.StringId ?? string.Empty;
                 string sceneName = Mission.SceneName ?? string.Empty;
                 bool isTavern = string.Equals(locId, "tavern", StringComparison.OrdinalIgnoreCase)
@@ -218,6 +216,11 @@ namespace BattlefieldVoices
                 bool isHall = string.Equals(locId, "lordshall", StringComparison.OrdinalIgnoreCase)
                     || sceneName.IndexOf("hall", StringComparison.OrdinalIgnoreCase) >= 0
                     || sceneName.IndexOf("keep", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                // 'V' key (short tap = smart random, hold >= 0.22s = radial wheel) is now owned by VoiceWheelMissionView.
+
+                if (now < _nextChatterTime)
+                    return;
                 float density = GetScenarioDensity(isStealth, isHideout, isArena, isPrison, isTavern, isHall);
                 if (density <= 0.001f)
                 {
@@ -237,6 +240,13 @@ namespace BattlefieldVoices
                     waveCount = Math.Max(1, Math.Min(5, (int)Math.Floor(density * 0.75)));
                 else if ((isTavern || isHall) && density >= 2.2f)
                     waveCount = Math.Max(1, Math.Min(3, (int)Math.Floor(density * 0.6)));
+
+                // Don't start random single chatter or a second group conv while a group conversation still has queued turns!
+                if (_scheduled.Count > 0)
+                {
+                    _nextChatterTime = now + 1.5f;
+                    return;
+                }
 
                 TryPlayAmbientWave(now, isStealth, isHideout, isArena, isPrison, isTavern, isHall, waveCount);
             }
@@ -879,6 +889,228 @@ namespace BattlefieldVoices
                     }
                     catch { }
                 }
+            }
+        }
+
+        internal bool HasFemaleNpcNearby(Agent center, float maxDist)
+        {
+            return FindNearestFemaleNpc(center, maxDist) != null;
+        }
+
+        private Agent FindNearestFemaleNpc(Agent center, float maxDist)
+        {
+            if (center == null || Mission?.Agents == null)
+                return null;
+            float bestSq = maxDist * maxDist;
+            float bestMaidSq = maxDist * maxDist;
+            Agent best = null;
+            Agent bestMaid = null;
+            Vec3 pos = center.Position;
+            var agents = Mission.Agents;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                Agent a = agents[i];
+                if (a == null || !a.IsActive() || !a.IsHuman || a.IsMainAgent || !a.IsFemale || a.Age < 16f)
+                    continue;
+                if (HeroVoicePlayer.IsEllieAgent(a) || HeroVoicePlayer.IsElizabethAgent(a))
+                    continue;
+                float dSq = a.Position.DistanceSquared(pos);
+                string n = a.Name ?? string.Empty;
+                bool isMaid = n.IndexOf("maid", StringComparison.OrdinalIgnoreCase) >= 0
+                    || n.IndexOf("wench", StringComparison.OrdinalIgnoreCase) >= 0
+                    || n.IndexOf("tavern", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (isMaid && dSq < bestMaidSq)
+                {
+                    bestMaidSq = dSq;
+                    bestMaid = a;
+                }
+                if (dSq < bestSq)
+                {
+                    bestSq = dSq;
+                    best = a;
+                }
+            }
+            return bestMaid ?? best;
+        }
+
+        internal void TriggerPlayerAmbientByIntent(string intent)
+        {
+            Agent main = Agent.Main;
+            if (main == null || !main.IsActive())
+                return;
+            if (!IsSupportedScene(out bool isStealth, out bool isHideout, out bool isArena, out bool isPrison))
+                return;
+
+            string locId = CampaignMission.Current?.Location?.StringId ?? string.Empty;
+            string sceneName = Mission.SceneName ?? string.Empty;
+            bool isTavern = string.Equals(locId, "tavern", StringComparison.OrdinalIgnoreCase)
+                || sceneName.IndexOf("tavern", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isHall = string.Equals(locId, "lordshall", StringComparison.OrdinalIgnoreCase)
+                || sceneName.IndexOf("hall", StringComparison.OrdinalIgnoreCase) >= 0
+                || sceneName.IndexOf("keep", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            float now = Mission.CurrentTime;
+            if (intent == "auto" && now - _lastPlayerAmbientShoutTime < 1.2f)
+                return;
+            _lastPlayerAmbientShoutTime = now;
+
+            bool f = main.IsFemale;
+            bool y = main.Age < 35f;
+            string clip = null;
+            switch (intent)
+            {
+                case "flirt":
+                    clip = f ? (y ? Pick(MaidFlirtFY, "pl_mf_y") : Pick(MaidFlirtFO, "pl_mf_o"))
+                             : (y ? Pick(TavFlirtMY, "pl_tf_y") : Pick(TavFlirtMO, "pl_tf_o"));
+                    // Guaranteed tavern maid reply AFTER the player finishes speaking (measured duration + 0.45s beat)!
+                    Agent maid = FindNearestFemaleNpc(main, 8.5f);
+                    if (maid != null && !f)
+                    {
+                        string reply = maid.Age < 35f ? Pick(MaidFlirtFY, "rp_mf_y") : Pick(MaidFlirtFO, "rp_mf_o");
+                        if (!string.IsNullOrEmpty(reply))
+                        {
+                            float playerDur = Math.Max(1.0f, VoiceSubtitles.Get(clip).Duration);
+                            float replyDelay = playerDur + 0.45f;
+                            _scheduled.Add(new ScheduledLine { FireTime = now + replyDelay, Clip = reply, Speaker = maid });
+                            try
+                            {
+                                if (maid.Velocity.LengthSquared < 0.08f)
+                                {
+                                    maid.SetLookAgent(main);
+                                    _lookClears.Add(new ScheduledLookClear { ClearTime = now + replyDelay + 3.5f, Agent = maid });
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+                    break;
+                case "drink":
+                    clip = isTavern
+                        ? (f ? (y ? Pick(MaidFY, "pl_my") : Pick(MaidFO, "pl_mo")) : (y ? Pick(TavMY, "pl_ty") : Pick(TavMO, "pl_to")))
+                        : PickClip(main, isStealth, isHideout, isArena, isPrison, isTavern, isHall, out _);
+                    // In tavern, a nearby patron/maid naturally responds after you finish your toast!
+                    if (isTavern && !string.IsNullOrEmpty(clip))
+                    {
+                        Agent drinker = FindNearestOtherAdult(main, 8.5f, wantGuard: false);
+                        if (drinker != null)
+                        {
+                            string dReply = drinker.IsFemale
+                                ? (drinker.Age < 35f ? Pick(MaidFY, "rp_d_fy") : Pick(MaidFO, "rp_d_fo"))
+                                : (drinker.Age < 35f ? Pick(TavMY, "rp_d_my") : Pick(TavMO, "rp_d_mo"));
+                            ScheduleReplyAfter(drinker, dReply, clip, now, main);
+                        }
+                    }
+                    break;
+                case "rumour":
+                    clip = Pick(Range("c5_rum_", 1, 120), "pl_rum");
+                    break;
+                case "praise":
+                    clip = f ? (y ? Pick(RoyalFY, "pl_ryfy") : Pick(RoyalFO, "pl_ryfo"))
+                             : (y ? Pick(RoyalMY, "pl_rymy") : Pick(RoyalMO, "pl_rymo"));
+                    break;
+                case "regional":
+                    clip = Pick(Range("c6_reg_", 1, 100), "pl_reg");
+                    break;
+                case "loyalty":
+                    clip = TryPickFactionPeaceClip(f) ?? PickClip(main, isStealth, isHideout, isArena, isPrison, isTavern, isHall, out _);
+                    if (!string.IsNullOrEmpty(clip))
+                    {
+                        Agent guard = FindNearestOtherAdult(main, 10.0f, wantGuard: true);
+                        if (guard != null)
+                        {
+                            string gReply = TryPickFactionPeaceClip(guard.IsFemale) ?? Pick(Guards, "rp_loy_g");
+                            ScheduleReplyAfter(guard, gReply, clip, now, main);
+                        }
+                    }
+                    break;
+                case "greet":
+                default:
+                    clip = PickClip(main, isStealth, isHideout, isArena, isPrison, isTavern, isHall, out _);
+                    break;
+            }
+
+            if (string.IsNullOrEmpty(clip))
+                return;
+            int soundId = GetSoundId(clip);
+            if (soundId < 0)
+                return;
+            Vec3 pos = main.GetEyeGlobalPosition();
+            if (MovingVoiceTracker.PlayAttached(Mission, soundId, main, isPriority: true, isAmbient: true))
+            {
+                SpeakerLabelTracker.Notify(main, pos, clip, false);
+                HeroVoicePlayer.Log($"Play player ambient ({intent}): bv/{clip} (id={soundId}, speaker={main.Name}, age={main.Age:0}, fem={main.IsFemale})");
+            }
+        }
+
+        private Agent FindNearestOtherAdult(Agent center, float maxDist, bool wantGuard)
+        {
+            if (center == null || Mission?.Agents == null)
+                return null;
+            float bestSq = maxDist * maxDist;
+            Agent best = null;
+            Vec3 pos = center.Position;
+            var agents = Mission.Agents;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                Agent a = agents[i];
+                if (a == null || !a.IsActive() || !a.IsHuman || a.IsMainAgent || a.Age < 16f)
+                    continue;
+                if (HeroVoicePlayer.IsEllieAgent(a) || HeroVoicePlayer.IsElizabethAgent(a))
+                    continue;
+                if (wantGuard)
+                {
+                    var co = a.Character as CharacterObject;
+                    var occ = co != null ? co.Occupation : Occupation.NotAssigned;
+                    string n = a.Name ?? string.Empty;
+                    bool isG = occ == Occupation.Guard || occ == Occupation.Soldier
+                        || n.StartsWith("Captain ", StringComparison.OrdinalIgnoreCase);
+                    if (!isG) continue;
+                }
+                float dSq = a.Position.DistanceSquared(pos);
+                if (dSq < bestSq)
+                {
+                    bestSq = dSq;
+                    best = a;
+                }
+            }
+            return best;
+        }
+
+        private void ScheduleReplyAfter(Agent responder, string replyClip, string playerClip, float now, Agent player)
+        {
+            if (responder == null || string.IsNullOrEmpty(replyClip))
+                return;
+            float playerDur = Math.Max(1.0f, VoiceSubtitles.Get(playerClip).Duration);
+            float delay = playerDur + 0.45f;
+            _scheduled.Add(new ScheduledLine { FireTime = now + delay, Clip = replyClip, Speaker = responder });
+            try
+            {
+                if (responder.Velocity.LengthSquared < 0.08f)
+                {
+                    responder.SetLookAgent(player);
+                    _lookClears.Add(new ScheduledLookClear { ClearTime = now + delay + 3.5f, Agent = responder });
+                }
+            }
+            catch { }
+        }
+
+        private void TriggerPlayerAmbientLine(float now, bool isStealth, bool isHideout, bool isArena, bool isPrison, bool isTavern, bool isHall)
+        {
+            Agent main = Agent.Main;
+            if (main == null || !main.IsActive())
+                return;
+            _lastPlayerAmbientShoutTime = now;
+            string clip = PickClip(main, isStealth, isHideout, isArena, isPrison, isTavern, isHall, out _);
+            if (string.IsNullOrEmpty(clip))
+                return;
+            int soundId = GetSoundId(clip);
+            if (soundId < 0)
+                return;
+            Vec3 pos = main.GetEyeGlobalPosition();
+            if (MovingVoiceTracker.PlayAttached(Mission, soundId, main, isPriority: true, isAmbient: true))
+            {
+                SpeakerLabelTracker.Notify(main, pos, clip, false);
+                HeroVoicePlayer.Log($"Play player ambient: bv/{clip} (id={soundId}, speaker={main.Name}, age={main.Age:0}, fem={main.IsFemale})");
             }
         }
 

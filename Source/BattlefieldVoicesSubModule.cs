@@ -53,6 +53,11 @@ namespace BattlefieldVoices
                     mission.AddMissionBehavior(new SpeakerLabelMissionView());
                 }
 
+                if (mission.GetMissionBehavior<VoiceWheelMissionView>() == null)
+                {
+                    mission.AddMissionBehavior(new VoiceWheelMissionView());
+                }
+
                 if (isArena)
                     return;
 

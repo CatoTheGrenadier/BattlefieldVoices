@@ -440,7 +440,21 @@ namespace BattlefieldVoices
         private readonly LruShufflePool _riverPool;
         private readonly LruShufflePool _heavyMeleePool;
         private readonly LruShufflePool _dyingPool;
+        private readonly LruShufflePool _sgeBreachAtk;
+        private readonly LruShufflePool _sgeBreachDef;
+        private readonly LruShufflePool _sgeBombAtk;
+        private readonly LruShufflePool _sgeBombDef;
+        private readonly LruShufflePool _sgeLadAtk;
+        private readonly LruShufflePool _sgeLadDef;
+        private readonly LruShufflePool _sgeKeepDef;
+        private readonly LruShufflePool _sgeSallyDef;
+        private readonly LruShufflePool _sgeGenAtk;
+        private readonly LruShufflePool _sgeGenDef;
         private readonly LruShufflePool _navalPool;
+        private readonly LruShufflePool _navSailPool;
+        private readonly LruShufflePool _navBoardPool;
+        private readonly LruShufflePool _navHullPool;
+        private readonly LruShufflePool _navVolleyPool;
         private readonly LruShufflePool _mercFrPool;
         private readonly LruShufflePool _mercSwPool;
         private readonly LruShufflePool _mercHnPool;
@@ -451,6 +465,15 @@ namespace BattlefieldVoices
         private float _lastDyingShoutTime = -10f;
         private float _lastComradeDownTime = -10f;
         private float _lastHeroDownTime = -10f;
+        private float _lastAntiCavAlertTime = -10f;
+        private float _nextSiegePollTime = 2.0f;
+        private float _ladderEventUntil = -10f;
+        private float _breachEventUntil = -10f;
+        private readonly List<float> _recentMissileHits = new List<float>(32);
+        private readonly HashSet<int> _laddersOnWall = new HashSet<int>();
+        private readonly HashSet<int> _brokenGates = new HashSet<int>();
+        private bool _isRiverSceneCached;
+        private bool _riverSceneChecked;
 
         private OrderController _subscribed;
         private float _lastOrderShoutTime = -20f;
@@ -532,11 +555,25 @@ namespace BattlefieldVoices
             _riverPool = new LruShufflePool(Grid("d13_riv_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
             _heavyMeleePool = new LruShufflePool(Grid("d15_hvy_", 1, 10, 1, 10), _rng, GlobalClipLastUse);
             _dyingPool = new LruShufflePool(Grid("d16_die_", 1, 6, 1, 10), _rng, GlobalClipLastUse);
+            _sgeBreachAtk = new LruShufflePool(Grid("d2_brka_", 1, 4, 1, 10), _rng, GlobalClipLastUse);
+            _sgeBreachDef = new LruShufflePool(Grid("d2_brkd_", 1, 4, 1, 10), _rng, GlobalClipLastUse);
+            _sgeBombAtk = new LruShufflePool(Grid("d3_bmba_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
+            _sgeBombDef = new LruShufflePool(Grid("d3_bmbd_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
+            _sgeLadAtk = new LruShufflePool(Grid("d4_lada_", 1, 3, 1, 10).Concat(Range("b9_bv_sge_lad_", 1, 10)).ToArray(), _rng, GlobalClipLastUse);
+            _sgeLadDef = new LruShufflePool(Grid("d4_ladd_", 1, 3, 1, 10), _rng, GlobalClipLastUse);
+            _sgeKeepDef = new LruShufflePool(Grid("d5_keep_", 1, 6, 1, 10), _rng, GlobalClipLastUse);
+            _sgeSallyDef = new LruShufflePool(Grid("d6_sally_", 1, 4, 1, 10), _rng, GlobalClipLastUse);
+            _sgeGenAtk = new LruShufflePool(Grid("d12_satk_", 1, 9, 1, 10).Concat(Range("b21_atk_", 1, 50)).ToArray(), _rng, GlobalClipLastUse);
+            _sgeGenDef = new LruShufflePool(Grid("d12_sdef_", 1, 9, 1, 10).Concat(Range("b21_def_", 1, 50)).ToArray(), _rng, GlobalClipLastUse);
             _navalPool = new LruShufflePool(
                 Range("n1_nav_sail_", 1, 40)
                 .Concat(Range("n2_nav_brd_", 1, 60))
                 .Concat(Range("n3_nav_hull_", 1, 50))
                 .Concat(Range("n4_nav_vol_", 1, 40)).ToArray(), _rng, GlobalClipLastUse);
+            _navSailPool = new LruShufflePool(Range("n1_nav_sail_", 1, 40), _rng, GlobalClipLastUse);
+            _navBoardPool = new LruShufflePool(Range("n2_nav_brd_", 1, 60), _rng, GlobalClipLastUse);
+            _navHullPool = new LruShufflePool(Range("n3_nav_hull_", 1, 50), _rng, GlobalClipLastUse);
+            _navVolleyPool = new LruShufflePool(Range("n4_nav_vol_", 1, 40), _rng, GlobalClipLastUse);
             _mercFrPool = new LruShufflePool(Range("m1_fr_", 1, 50), _rng, GlobalClipLastUse);
             _mercSwPool = new LruShufflePool(Range("m2_sw_", 1, 45), _rng, GlobalClipLastUse);
             _mercHnPool = new LruShufflePool(Range("m3_hn_", 1, 25), _rng, GlobalClipLastUse);
@@ -806,20 +843,37 @@ namespace BattlefieldVoices
             if (drastic && _rng.NextDouble() < 0.35)
                 return _heavyMeleePool.Next(ref _globalPlayCounter, waveUsed);
 
-            // 1c. Tactical flavor: flanked / flanking / under volley / terrain
+            // 1c. P0: Real arrow volley sliding window (works in BOTH sieges AND field battles!)
+            float now = Mission != null ? Mission.CurrentTime : 0f;
+            if (IsUnderVolley(now) && _rng.NextDouble() < 0.50)
+                return _underVolleyPool.Next(ref _globalPlayCounter, waveUsed);
+
+            // 1d. P0: Active anti-cavalry alert when enemy cavalry charges close to infantry
+            if (!Mission.IsSiegeBattle && !speaker.HasMount && now - _lastAntiCavAlertTime >= 15.0f
+                && IsEnemyCavChargingNear(speaker, 35f))
+            {
+                _lastAntiCavAlertTime = now;
+                return _antiCavPool.Next(ref _globalPlayCounter, waveUsed);
+            }
+
+            // 1e. Tactical flavor: flanked / flanking / verified terrain (NO blind high-ground/river guesses)
             if (!Mission.IsSiegeBattle && _rng.NextDouble() < 0.14)
             {
                 double tr = _rng.NextDouble();
-                if (tr < 0.25) return _flankedPool.Next(ref _globalPlayCounter, waveUsed);
-                if (tr < 0.50) return _flankingPool.Next(ref _globalPlayCounter, waveUsed);
-                if (tr < 0.72) return _underVolleyPool.Next(ref _globalPlayCounter, waveUsed);
-                if (tr < 0.86) return _highGroundPool.Next(ref _globalPlayCounter, waveUsed);
-                return _riverPool.Next(ref _globalPlayCounter, waveUsed);
+                if (tr < 0.35) return _flankedPool.Next(ref _globalPlayCounter, waveUsed);
+                if (tr < 0.70) return _flankingPool.Next(ref _globalPlayCounter, waveUsed);
+                if (tr < 0.85 && IsOnHighGround(speaker)) return _highGroundPool.Next(ref _globalPlayCounter, waveUsed);
+                if (IsRiverScene()) return _riverPool.Next(ref _globalPlayCounter, waveUsed);
             }
 
-            // 0. Naval battle lines (War Sails / sea battles)
+            // 0. Naval battle lines (War Sails / sea battles) — staged by phase/proximity
             if (IsNavalBattle() && _rng.NextDouble() < 0.70)
+            {
+                if (IsUnderVolley(now)) return _navVolleyPool.Next(ref _globalPlayCounter, waveUsed);
+                if (drastic) return (_rng.NextDouble() < 0.65 ? _navBoardPool : _navHullPool).Next(ref _globalPlayCounter, waveUsed);
+                if (now < 75f) return _navSailPool.Next(ref _globalPlayCounter, waveUsed);
                 return _navalPool.Next(ref _globalPlayCounter, waveUsed);
+            }
 
             // 2. Heavily outnumbered / desperate last stand — always relevant
             if (IsTeamOutnumbered(speaker.Team) && _rng.NextDouble() < (drastic ? 0.40 : 0.25))
@@ -870,11 +924,206 @@ namespace BattlefieldVoices
                 || s.IndexOf("ocean", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
+        private bool IsUnderVolley(float now)
+        {
+            while (_recentMissileHits.Count > 0 && now - _recentMissileHits[0] > 4.0f)
+                _recentMissileHits.RemoveAt(0);
+            return _recentMissileHits.Count >= 3;
+        }
+
+        private bool IsEnemyCavChargingNear(Agent speaker, float maxDist)
+        {
+            if (Mission?.Agents == null || speaker?.Team == null)
+                return false;
+            float maxDistSq = maxDist * maxDist;
+            Vec3 pos = speaker.Position;
+            var agents = Mission.Agents;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                Agent a = agents[i];
+                if (a == null || !a.IsActive() || !a.IsHuman || !a.HasMount)
+                    continue;
+                if (a.Team == null || !a.Team.IsEnemyOf(speaker.Team))
+                    continue;
+                if (a.Velocity.LengthSquared >= 36f && a.Position.DistanceSquared(pos) <= maxDistSq)
+                    return true;
+            }
+            return false;
+        }
+
+        private bool IsOnHighGround(Agent speaker)
+        {
+            if (Mission?.Agents == null || speaker?.Team == null)
+                return false;
+            float sumZ = 0f;
+            int cnt = 0;
+            var agents = Mission.Agents;
+            for (int i = 0; i < agents.Count && cnt < 24; i += 4)
+            {
+                Agent a = agents[i];
+                if (a == null || !a.IsActive() || !a.IsHuman || a.Team == null)
+                    continue;
+                if (!a.Team.IsEnemyOf(speaker.Team))
+                    continue;
+                sumZ += a.Position.z;
+                cnt++;
+            }
+            return cnt >= 4 && (speaker.Position.z - (sumZ / cnt)) >= 4.0f;
+        }
+
+        private bool IsRiverScene()
+        {
+            if (!_riverSceneChecked)
+            {
+                _riverSceneChecked = true;
+                string s = Mission?.SceneName ?? string.Empty;
+                _isRiverSceneCached = s.IndexOf("river", StringComparison.OrdinalIgnoreCase) >= 0
+                    || s.IndexOf("bridge", StringComparison.OrdinalIgnoreCase) >= 0
+                    || s.IndexOf("ford", StringComparison.OrdinalIgnoreCase) >= 0
+                    || s.IndexOf("crossing", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            return _isRiverSceneCached;
+        }
+
+        private float GetDefenderSurvivalRatio()
+        {
+            if (Mission == null)
+                return 1f;
+            int defAlive = 0, atkAlive = 0;
+            var agents = Mission.Agents;
+            if (agents == null)
+                return 1f;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                Agent a = agents[i];
+                if (a == null || !a.IsActive() || !a.IsHuman || a.Team == null)
+                    continue;
+                if (a.Team.Side == BattleSideEnum.Defender) defAlive++;
+                else if (a.Team.Side == BattleSideEnum.Attacker) atkAlive++;
+            }
+            int total = defAlive + atkAlive;
+            if (total < 10) return 1f;
+            return (float)defAlive / total;
+        }
+
+        private void PollSiegeEvents(float now)
+        {
+            if (Mission == null || !Mission.IsSiegeBattle || Mission.ActiveMissionObjects == null)
+                return;
+
+            try
+            {
+                foreach (var obj in Mission.ActiveMissionObjects)
+                {
+                    if (obj is SiegeLadder ladder)
+                    {
+                        int key = ladder.Id.Id;
+                        bool onWall = ladder.State == SiegeLadder.LadderState.OnWall
+                            || ladder.State == SiegeLadder.LadderState.BeingRaisedStopped;
+                        if (onWall && _laddersOnWall.Add(key))
+                        {
+                            _ladderEventUntil = now + 20.0f;
+                            Vec3 lp = ladder.GameEntity != null ? ladder.GameEntity.GlobalPosition : Vec3.Zero;
+                            Agent defSp = FindNearestTeamAgent(BattleSideEnum.Defender, lp, 35f);
+                            Agent atkSp = FindNearestTeamAgent(BattleSideEnum.Attacker, lp, 35f);
+                            if (defSp != null) Schedule(0.2f, _sgeLadDef.Next(ref _globalPlayCounter, null), defSp);
+                            if (atkSp != null) Schedule(0.9f, _sgeLadAtk.Next(ref _globalPlayCounter, null), atkSp);
+                            HeroVoicePlayer.Log($"Siege event P0: ladder reached wall (id={key})");
+                        }
+                    }
+                    else if (obj is CastleGate gate)
+                    {
+                        int key = gate.Id.Id;
+                        if (gate.IsDestroyed && _brokenGates.Add(key))
+                        {
+                            _breachEventUntil = now + 20.0f;
+                            Vec3 gp = gate.GameEntity != null ? gate.GameEntity.GlobalPosition : Vec3.Zero;
+                            Agent atkSp = FindNearestTeamAgent(BattleSideEnum.Attacker, gp, 45f);
+                            Agent defSp = FindNearestTeamAgent(BattleSideEnum.Defender, gp, 45f);
+                            if (atkSp != null) Schedule(0.2f, _sgeBreachAtk.Next(ref _globalPlayCounter, null), atkSp);
+                            if (defSp != null) Schedule(1.0f, _sgeBreachDef.Next(ref _globalPlayCounter, null), defSp);
+                            HeroVoicePlayer.Log($"Siege event P0: gate destroyed (id={key})");
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        private Agent FindNearestTeamAgent(BattleSideEnum side, Vec3 pos, float maxDist)
+        {
+            if (Mission?.Agents == null)
+                return null;
+            float bestSq = maxDist * maxDist;
+            Agent best = null;
+            var agents = Mission.Agents;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                Agent a = agents[i];
+                if (a == null || !a.IsActive() || !a.IsHuman || a.IsMainAgent || a.Team == null || a.Team.Side != side)
+                    continue;
+                if (HeroVoicePlayer.IsEllieAgent(a) || HeroVoicePlayer.IsElizabethAgent(a))
+                    continue;
+                float dSq = a.Position.DistanceSquared(pos);
+                if (dSq < bestSq)
+                {
+                    bestSq = dSq;
+                    best = a;
+                }
+            }
+            return best;
+        }
+
+        public override void OnMissileCollisionReaction(Mission.MissileCollisionReaction collisionReaction, Agent attackerAgent, Agent attachedAgent, sbyte attachedBoneIndex)
+        {
+            base.OnMissileCollisionReaction(collisionReaction, attackerAgent, attachedAgent, attachedBoneIndex);
+            try
+            {
+                if (!IsRealCombatBattle())
+                    return;
+                if (collisionReaction == Mission.MissileCollisionReaction.Stick
+                    || collisionReaction == Mission.MissileCollisionReaction.BecomeInvisible)
+                {
+                    float now = Mission.CurrentTime;
+                    _recentMissileHits.Add(now);
+                    while (_recentMissileHits.Count > 24)
+                        _recentMissileHits.RemoveAt(0);
+                }
+            }
+            catch
+            {
+            }
+        }
+
         private string PickSiegeClip(Agent speaker, HashSet<string> waveUsed)
         {
-            if (speaker?.Team != null && speaker.Team.Side == BattleSideEnum.Defender)
-                return _siegeDefPool.Next(ref _globalPlayCounter, waveUsed);
-            return _siegeAtkPool.Next(ref _globalPlayCounter, waveUsed);
+            bool isDef = speaker?.Team != null && speaker.Team.Side == BattleSideEnum.Defender;
+            float now = Mission != null ? Mission.CurrentTime : 0f;
+
+            // P0: Active arrow volley raining on walls/battlements
+            if (IsUnderVolley(now) && _rng.NextDouble() < 0.55)
+                return _underVolleyPool.Next(ref _globalPlayCounter, waveUsed);
+
+            // P0: Ladder just reached the wall
+            if (now < _ladderEventUntil && _rng.NextDouble() < 0.55)
+                return (isDef ? _sgeLadDef : _sgeLadAtk).Next(ref _globalPlayCounter, waveUsed);
+
+            // P0: Gate/wall breach just happened
+            if (now < _breachEventUntil && _rng.NextDouble() < 0.55)
+                return (isDef ? _sgeBreachDef : _sgeBreachAtk).Next(ref _globalPlayCounter, waveUsed);
+
+            // P1: Defender keep last stand ONLY when outnumbered/late siege (< 35% of active troops)
+            if (isDef && GetDefenderSurvivalRatio() < 0.35f && _rng.NextDouble() < 0.35)
+                return _sgeKeepDef.Next(ref _globalPlayCounter, waveUsed);
+
+            // P1: Early bombardment phase
+            if (now < 90f && _rng.NextDouble() < 0.40)
+                return (isDef ? _sgeBombDef : _sgeBombAtk).Next(ref _globalPlayCounter, waveUsed);
+
+            // P1: Clean siege assault/defense chatter (no random sally/keep spam on full-health walls!)
+            return (isDef ? _sgeGenDef : _sgeGenAtk).Next(ref _globalPlayCounter, waveUsed);
         }
 
         private string TryPickFactionClip(Agent speaker, bool wantNegative, HashSet<string> waveUsed)
@@ -1075,6 +1324,12 @@ namespace BattlefieldVoices
                 MovingVoiceTracker.Tick(Mission);
                 ProcessPending(now);
 
+                if (Mission.IsSiegeBattle && now >= _nextSiegePollTime)
+                {
+                    _nextSiegePollTime = now + 1.5f;
+                    PollSiegeEvents(now);
+                }
+
                 if (now >= _nextWaveTime)
                 {
                     bool drastic = IsDrasticCombat(now);
@@ -1093,18 +1348,66 @@ namespace BattlefieldVoices
                     TriggerIndividualChatter(now);
                 }
 
-                // Manual player battle cry on key 'V' (free in singleplayer combat)
-                if (now - _lastPlayerManualShoutTime >= 1.8f
-                    && !TaleWorlds.InputSystem.Input.IsKeyDown(TaleWorlds.InputSystem.InputKey.LeftControl)
-                    && !TaleWorlds.InputSystem.Input.IsKeyDown(TaleWorlds.InputSystem.InputKey.RightControl)
-                    && TaleWorlds.InputSystem.Input.IsKeyPressed(TaleWorlds.InputSystem.InputKey.V))
-                {
-                    TriggerPlayerManualShout(now);
-                }
+                // 'V' key (short tap = smart random, hold >= 0.22s = radial wheel) is now owned by VoiceWheelMissionView.
             }
             catch
             {
             }
+        }
+
+        internal bool IsCombatActive()
+        {
+            return IsRealCombatBattle();
+        }
+
+        internal void TriggerPlayerVoiceByIntent(string intent)
+        {
+            Agent main = Agent.Main;
+            if (main == null || !main.IsActive() || !IsRealCombatBattle())
+                return;
+
+            float now = Mission.CurrentTime;
+            if (intent == "auto" && now - _lastPlayerManualShoutTime < 1.2f)
+                return;
+            _lastPlayerManualShoutTime = now;
+
+            string clip = null;
+            switch (intent)
+            {
+                case "rally":
+                    clip = TryPickFactionClip(main, wantNegative: false, null) ?? _cryPool.Next(ref _globalPlayCounter, null);
+                    break;
+                case "charge":
+                    clip = main.HasMount ? _cavPool.Next(ref _globalPlayCounter, null) : _chgPool.Next(ref _globalPlayCounter, null);
+                    break;
+                case "hold":
+                    clip = (_rng.NextDouble() < 0.65 ? _holdPool : _stdPool).Next(ref _globalPlayCounter, null);
+                    break;
+                case "taunt":
+                    clip = TryPickFactionClip(main, wantNegative: true, null) ?? _warnPool.Next(ref _globalPlayCounter, null);
+                    break;
+                case "warn":
+                    if (Mission.IsSiegeBattle) clip = PickSiegeClip(main, null);
+                    else if (IsUnderVolley(now)) clip = _underVolleyPool.Next(ref _globalPlayCounter, null);
+                    else if (!main.HasMount && IsEnemyCavChargingNear(main, 40f)) clip = _antiCavPool.Next(ref _globalPlayCounter, null);
+                    else clip = _warnPool.Next(ref _globalPlayCounter, null);
+                    break;
+                case "praise":
+                    clip = TryPickCrownProximityClip(main, null) ?? _elitePool.Next(ref _globalPlayCounter, null);
+                    break;
+                case "rumour":
+                    clip = (_rng.NextDouble() < 0.55 ? _rumorPool : _regionalPool).Next(ref _globalPlayCounter, null);
+                    break;
+                case "victory":
+                    clip = (_rng.NextDouble() < 0.60 ? _vicPool : _aftermathPool).Next(ref _globalPlayCounter, null);
+                    break;
+                default:
+                    TriggerPlayerManualShout(now);
+                    return;
+            }
+
+            if (!string.IsNullOrEmpty(clip))
+                PlayStem(clip, main);
         }
 
         private void TriggerPlayerManualShout(float now)
@@ -1476,12 +1779,36 @@ namespace BattlefieldVoices
                     }
                 }
 
+                Agent main = Agent.Main;
+                bool hasLook = main != null && main.IsActive();
+                Vec3 mainPos = hasLook ? main.Position : Vec3.Zero;
+                Vec2 lookFwd = hasLook ? main.LookDirection.AsVec2.Normalized() : Vec2.Zero;
+
                 int take = Math.Min(count, _scratchCandidates.Count);
                 for (int i = 0; i < take; i++)
                 {
-                    int idx = _rng.Next(_scratchCandidates.Count);
-                    result.Add(_scratchCandidates[idx]);
-                    _scratchCandidates.RemoveAt(idx);
+                    int bestIdx = _rng.Next(_scratchCandidates.Count);
+                    if (hasLook && _scratchCandidates.Count > 1)
+                    {
+                        float bestScore = float.MinValue;
+                        int samples = Math.Min(4, _scratchCandidates.Count);
+                        for (int s = 0; s < samples; s++)
+                        {
+                            int candIdx = _rng.Next(_scratchCandidates.Count);
+                            Agent c = _scratchCandidates[candIdx];
+                            Vec2 toC = (c.Position - mainPos).AsVec2;
+                            float dist = toC.Length;
+                            float dot = dist > 0.5f ? Vec2.DotProduct(lookFwd, toC / dist) : 1f;
+                            float score = dot * 1.5f - (dist / 80f);
+                            if (score > bestScore)
+                            {
+                                bestScore = score;
+                                bestIdx = candIdx;
+                            }
+                        }
+                    }
+                    result.Add(_scratchCandidates[bestIdx]);
+                    _scratchCandidates.RemoveAt(bestIdx);
                 }
             }
             catch
@@ -1617,7 +1944,11 @@ namespace BattlefieldVoices
 
                         case OrderType.Advance:
                             Schedule(0.15f, _ackPool.Next(ref _globalPlayCounter, null), speakers[0]);
-                            if (speakers.Count > 1) Schedule(0.75f, isSiege ? PickSiegeClip(speakers[1], null) : _advPool.Next(ref _globalPlayCounter, null), speakers[1]);
+                            if (speakers.Count > 1)
+                            {
+                                bool isDefSiege = isSiege && speakers[1].Team != null && speakers[1].Team.Side == BattleSideEnum.Defender;
+                                Schedule(0.75f, isDefSiege ? _sgeSallyDef.Next(ref _globalPlayCounter, null) : (isSiege ? PickSiegeClip(speakers[1], null) : _advPool.Next(ref _globalPlayCounter, null)), speakers[1]);
+                            }
                             break;
 
                         case OrderType.StandYourGround:
@@ -1790,9 +2121,9 @@ namespace BattlefieldVoices
                             logCol));
                     }
 
-                    if (_playLogs++ < 60)
+                    if (speaker.IsMainAgent || _playLogs++ < 60)
                     {
-                        HeroVoicePlayer.Log($"Play trooper: bv/{stem} (id={soundId}, speaker={speaker.Name}, team={speaker.Team?.Side})");
+                        HeroVoicePlayer.Log($"Play {(speaker.IsMainAgent ? "player" : "trooper")}: bv/{stem} (id={soundId}, speaker={speaker.Name}, team={speaker.Team?.Side})");
                     }
                 }
             }

@@ -256,6 +256,8 @@ namespace BattlefieldVoices
             }
         }
 
+        private static bool _logSizeChecked;
+
         internal static void Log(string message)
         {
             try
@@ -264,6 +266,15 @@ namespace BattlefieldVoices
                     Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                     "Mount and Blade II Bannerlord",
                     "BattlefieldVoices.log");
+                if (!_logSizeChecked)
+                {
+                    _logSizeChecked = true;
+                    var fi = new FileInfo(path);
+                    if (fi.Exists && fi.Length > 2 * 1024 * 1024)
+                    {
+                        File.WriteAllText(path, DateTime.Now.ToString("s") + "  [Log rotated: exceeded 2 MB]" + Environment.NewLine);
+                    }
+                }
                 File.AppendAllText(path, DateTime.Now.ToString("s") + "  " + message + Environment.NewLine);
             }
             catch

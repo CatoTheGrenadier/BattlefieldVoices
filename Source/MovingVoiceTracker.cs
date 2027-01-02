@@ -17,6 +17,8 @@ namespace BattlefieldVoices
         {
             public SoundEvent Event;
             public Agent Speaker;
+            public string ClipTag;
+            public float StartTime;
             public float ExpireTime;
             public bool IsPriority;
             public bool IsNearField;
@@ -200,6 +202,8 @@ namespace BattlefieldVoices
                                 {
                                     Event = ev,
                                     Speaker = speaker,
+                                    ClipTag = $"id={soundId}",
+                                    StartTime = now,
                                     ExpireTime = now + MaxLifetimeSec,
                                     IsPriority = isPriority,
                                     IsNearField = isNearField
@@ -268,6 +272,11 @@ namespace BattlefieldVoices
                     catch
                     {
                     }
+                    float elapsed = now - v.StartTime;
+                    if (elapsed > 0.05f && elapsed < 1.2f)
+                    {
+                        HeroVoicePlayer.Log($"Voice ended early: {v.ClipTag} elapsed={elapsed:0.00}s near={v.IsNearField} prio={v.IsPriority}");
+                    }
                     ReleaseEntry(v);
                     Active.RemoveAt(i);
                 }
@@ -329,6 +338,11 @@ namespace BattlefieldVoices
                 }
                 if (!alive)
                 {
+                    float elapsed = now - v.StartTime;
+                    if (elapsed > 0.05f && elapsed < 1.2f)
+                    {
+                        HeroVoicePlayer.Log($"Voice ended early: {v.ClipTag} elapsed={elapsed:0.00}s near={v.IsNearField} prio={v.IsPriority}");
+                    }
                     ReleaseEntry(v);
                     Active.RemoveAt(i);
                 }

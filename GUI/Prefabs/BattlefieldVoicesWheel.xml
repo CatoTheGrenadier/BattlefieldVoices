@@ -1,0 +1,46 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsVisible" DoNotAcceptEvents="true" DoNotPassEventsToChildren="true">
+      <Children>
+        <!-- Native O-menu translucent dark radial disc -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed"
+                ScaledSuggestedWidth="@BgSize" ScaledSuggestedHeight="@BgSize"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                ScaledPositionXOffset="@BgPosX" ScaledPositionYOffset="@BgPosY"
+                Sprite="RadialMenu\radial_menu_bg" Color="#00000088"
+                DoNotAcceptEvents="true" />
+
+        <!-- Radial circular medallion slots (exact native O-menu style, no center duplicate, no number prefix) -->
+        <Widget DataSource="{Slots}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+          <ItemTemplate>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed"
+                    ScaledSuggestedWidth="@BoxWidth" ScaledSuggestedHeight="@BoxHeight"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    ScaledPositionXOffset="@PosX" ScaledPositionYOffset="@PosY"
+                    IsVisible="@IsVisible" DoNotAcceptEvents="true">
+              <Children>
+                <!-- Golden glow ring when hovered/selected -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                        Brush="Mission.Radial.Item.Glow"
+                        IsVisible="@IsSelected" DoNotAcceptEvents="true" />
+                <!-- Circular medallion background -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                        Brush="Mission.Radial.Item.Background"
+                        DoNotAcceptEvents="true" />
+                <!-- Option text -->
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                            Brush="Mission.CheerBark.Item.Text"
+                            Brush.FontSize="@FontSize"
+                            Brush.TextHorizontalAlignment="Center"
+                            Brush.TextVerticalAlignment="Center"
+                            Brush.FontColor="@Color"
+                            ClipContents="false"
+                            Text="@DisplayText" />
+              </Children>
+            </Widget>
+          </ItemTemplate>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>
